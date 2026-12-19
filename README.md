@@ -23,8 +23,10 @@ uv sync            # crée .venv, installe Python 3.12 si besoin + les dépendan
 
 ```bash
 uv run jobwatch list-companies   # entreprises configurées
-uv run jobwatch fetch            # collecte les offres de toutes les entreprises actives
+uv run jobwatch fetch            # collecte + enregistrement en base + diff affiché
 uv run jobwatch fetch --company owkin   # une seule entreprise (nom ou token)
+uv run jobwatch export-csv       # exporte la base vers jobs.csv
+uv run jobwatch export-csv --status new --output nouvelles.csv  # filtré par status
 ```
 
 ## Tests et qualité
@@ -45,6 +47,8 @@ src/jobwatch/
 ├── config.py            # chargement et validation de companies.yaml (pydantic)
 ├── models.py            # modèle Job normalisé (pydantic)
 ├── http_client.py       # client HTTP partagé : User-Agent, timeouts, retries, rate limiting
+├── storage.py           # SQLite : runs, jobs, cycle de vie new/open/closed, diff
+├── report.py            # export CSV
 └── connectors/
     ├── __init__.py      # registre FETCHERS : ats -> fonction de fetch
     ├── greenhouse.py    # API boards-api.greenhouse.io (US + UE)
@@ -90,9 +94,11 @@ Notes de vérification :
 - **Phase 0** ✅ — Mise en place : uv, structure `src/`, ruff, pytest.
 - **Phase 1** ✅ — Connecteurs Greenhouse + Ashby, `companies.yaml`, modèle `Job`,
   client HTTP partagé, CLI `list-companies` / `fetch`. 801 offres collectées en conditions réelles.
-- **Phase 2** (prochaine) — Stockage SQLite, déduplication, diff entre exécutions, export CSV.
-- Phases suivantes : Lever, SmartRecruiters/Workable, filtres + rapport HTML, Workday,
-  sources moins structurées, automatisation GitHub Actions.
+- **Phase 2** ✅ — Stockage SQLite (`jobwatch.db`, tables `runs` et `jobs`, clé primaire
+  `(company, external_id)`), cycle de vie `new`/`open`/`closed`, diff entre exécutions,
+  export CSV. Une entreprise dont le fetch échoue n'est pas touchée (on ne déclare
+  disparues que des offres qu'on a pu vérifier absentes).
+- **Phase 3** (prochaine) — Connecteur Lever (mistral, aqemia, instadeep).
 
 ## Concepts appris
 
@@ -103,3 +109,8 @@ Notes de vérification :
   rate limiting par hôte, injection de dépendances pour tester sans réseau
   (`StubClient`, `httpx.MockTransport`), argparse (sous-commandes), normalisation
   heuristique de données réelles imparfaites.
+- **Phase 2** : SQLite et le module `sqlite3` (base sans serveur dans un fichier),
+  SQL (CREATE/INSERT/UPDATE/SELECT, paramètres liés `?`, clé primaire composite),
+  types SQLite (booléen en INTEGER, dates en texte ISO, listes en JSON),
+  cycle de vie new/open/closed et diff entre runs, module `csv` (DictWriter),
+  fixtures pytest (`tmp_path`), test d'intégration de toute la chaîne sur fixtures.

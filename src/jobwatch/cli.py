@@ -2,7 +2,9 @@
 
 Commandes :
 - list-companies : liste les entreprises configurées dans companies.yaml ;
-- fetch          : collecte les offres de toutes les entreprises actives.
+- fetch          : collecte les offres des entreprises actives, les enregistre
+                   en base et affiche le diff (nouvelles / disparues) ;
+- export-csv     : exporte les offres de la base vers un fichier CSV.
 """
 
 import argparse
@@ -10,6 +12,8 @@ import argparse
 from jobwatch.config import Company, load_companies
 from jobwatch.connectors import FETCHERS
 from jobwatch.http_client import HttpClient
+from jobwatch.report import export_csv
+from jobwatch.storage import Storage
 
 
 def main() -> None:
@@ -27,12 +31,26 @@ def main() -> None:
         "--company", help="Ne collecter que cette entreprise (nom ou token)."
     )
 
+    export_parser = subparsers.add_parser(
+        "export-csv", help="Exporte les offres de la base vers un CSV."
+    )
+    export_parser.add_argument(
+        "--output", default="jobs.csv", help="Fichier de sortie (défaut : jobs.csv)."
+    )
+    export_parser.add_argument(
+        "--status",
+        choices=["new", "open", "closed"],
+        help="N'exporter que les offres avec ce status.",
+    )
+
     args = parser.parse_args()
 
     if args.command == "list-companies":
         _list_companies()
     elif args.command == "fetch":
         _fetch(company_filter=args.company)
+    elif args.command == "export-csv":
+        _export_csv(output=args.output, status=args.status)
 
 
 def _list_companies() -> None:
@@ -49,23 +67,43 @@ def _fetch(company_filter: str | None = None) -> None:
             for c in companies
             if company_filter.lower() in (c.name.lower(), c.token.lower())
         ]
-    with HttpClient() as client:
+    with HttpClient() as client, Storage() as storage:
+        run_id = storage.start_run()
         for company in companies:
-            _fetch_company(company, client)
+            _fetch_company(company, client, storage, run_id)
+        storage.finish_run(run_id)
 
 
-def _fetch_company(company: Company, client: HttpClient) -> None:
-    """Collecte une entreprise ; une erreur n'interrompt pas les autres."""
+def _fetch_company(
+    company: Company, client: HttpClient, storage: Storage, run_id: int
+) -> None:
+    """Collecte une entreprise et enregistre le résultat.
+
+    En cas d'erreur, on n'enregistre RIEN pour cette entreprise : on ne peut
+    pas déclarer disparues des offres qu'on n'a pas pu vérifier.
+    """
     fetch = FETCHERS[company.ats]
     try:
         jobs = fetch(company, client)
     except Exception as error:  # large volontairement : on veut continuer les autres
-        print(f"\n## {company.name} — ERREUR : {error}")
+        print(f"\n## {company.name} — ERREUR : {error} (offres existantes conservées)")
         return
-    print(f"\n## {company.name} — {len(jobs)} offres")
-    for job in jobs:
-        locations = ", ".join(job.locations)
-        print(f"- {job.title} | {locations} | {job.url}")
+    diff = storage.save_company_jobs(run_id, company.name, jobs)
+    print(
+        f"\n## {company.name} — {len(jobs)} offres "
+        f"(+{len(diff.new)} nouvelles, -{len(diff.closed)} disparues)"
+    )
+    for job in diff.new:
+        print(f"  + {job.title} | {', '.join(job.locations)}")
+    for job in diff.closed:
+        print(f"  - {job.title} | {', '.join(job.locations)}")
+
+
+def _export_csv(output: str, status: str | None) -> None:
+    with Storage() as storage:
+        jobs = storage.get_jobs(status=status)
+    export_csv(jobs, output)
+    print(f"{len(jobs)} offres exportées vers {output}")
 
 
 if __name__ == "__main__":
