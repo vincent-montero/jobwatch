@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>jobwatch — rapport du {{ generated_at.strftime("%d/%m/%Y") }}</title>
+  <style>
+    body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 960px;
+           margin: 2rem auto; padding: 0 1rem; color: #222; line-height: 1.5; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.2rem; }
+    .meta { color: #666; font-size: 0.9rem; margin-bottom: 2rem; }
+    h2 { margin-top: 2.2rem; border-bottom: 2px solid #eee; padding-bottom: 0.3rem; }
+    h2 .count { color: #888; font-weight: normal; font-size: 1rem; }
+    h3 { margin: 1.4rem 0 0.4rem; color: #444; font-size: 1.05rem; }
+    .job { margin: 0.5rem 0; padding: 0.55rem 0.8rem; border-left: 3px solid #ddd; }
+    .job.new { border-left-color: #2e7d32; background: #f2f8f3; }
+    .job a { color: #1a56db; text-decoration: none; font-weight: 600; }
+    .job a:hover { text-decoration: underline; }
+    .details { color: #666; font-size: 0.85rem; margin-top: 0.15rem; }
+    .badge { display: inline-block; padding: 0.05rem 0.45rem; border-radius: 4px;
+             font-size: 0.75rem; margin-left: 0.5rem; vertical-align: middle; }
+    .badge.remote { background: #e3f2fd; color: #1565c0; }
+    .empty { color: #999; font-style: italic; }
+  </style>
+</head>
+<body>
+  <h1>jobwatch — veille offres d'emploi</h1>
+  <p class="meta">
+    Rapport généré le {{ generated_at.strftime("%d/%m/%Y à %H:%M") }} UTC —
+    {{ selected_count }} offre{{ "s" if selected_count > 1 }} sélectionnée{{ "s" if selected_count > 1 }}
+    sur {{ total_in_db }} en base
+    {% if include_all %}(sans filtre){% else %}(filtres de filters.yaml actifs){% endif %}.
+  </p>
+
+  {% macro job_card(job, is_new) %}
+    <div class="job{% if is_new %} new{% endif %}">
+      <a href="{{ job.url }}">{{ job.title }}</a>
+      {% if job.remote %}<span class="badge remote">remote</span>{% endif %}
+      <div class="details">
+        {{ job.locations | join(" · ") }}{% if job.department %} — {{ job.department }}{% endif %}
+        {% if job.posted_at %} — publiée le {{ job.posted_at.strftime("%d/%m/%Y") }}{% endif %}
+      </div>
+    </div>
+  {% endmacro %}
+
+  {% macro company_section(title, groups, count, is_new) %}
+    <h2>{{ title }} <span class="count">({{ count }})</span></h2>
+    {% if count == 0 %}
+      <p class="empty">Aucune offre dans cette section.</p>
+    {% endif %}
+    {% for company, jobs in groups.items() %}
+      <h3>{{ company }} <span class="count">({{ jobs | length }})</span></h3>
+      {% for job in jobs %}
+        {{ job_card(job, is_new) }}
+      {% endfor %}
+    {% endfor %}
+  {% endmacro %}
+
+  {{ company_section("Nouvelles offres", new_groups, new_count, true) }}
+  {{ company_section("Offres ouvertes suivies", open_groups, open_count, false) }}
+</body>
+</html>

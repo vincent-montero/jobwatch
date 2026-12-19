@@ -16,3 +16,4 @@ wheels/
 # Local data (base SQLite et exports)
 jobwatch.db
 jobs.csv
+report.html

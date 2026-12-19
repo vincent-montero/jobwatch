@@ -27,6 +27,8 @@ uv run jobwatch fetch            # collecte + enregistrement en base + diff affi
 uv run jobwatch fetch --company owkin   # une seule entreprise (nom ou token)
 uv run jobwatch export-csv       # exporte la base vers jobs.csv
 uv run jobwatch export-csv --status new --output nouvelles.csv  # filtré par status
+uv run jobwatch report           # génère report.html (filtré selon filters.yaml)
+uv run jobwatch report --all     # sans filtre, toutes les offres de la base
 ```
 
 ## Tests et qualité
@@ -41,14 +43,16 @@ uv run ruff format # formater le code
 
 ```
 companies.yaml           # entreprises suivies (nom, catégorie, ats, token, actif)
+filters.yaml             # filtres appliqués À LA LECTURE (mots-clés, localisation)
 src/jobwatch/
 ├── __init__.py
-├── cli.py               # commandes list-companies / fetch (argparse)
+├── cli.py               # commandes list-companies / fetch / export-csv / report
 ├── config.py            # chargement et validation de companies.yaml (pydantic)
 ├── models.py            # modèle Job normalisé (pydantic)
 ├── http_client.py       # client HTTP partagé : User-Agent, timeouts, retries, rate limiting
 ├── storage.py           # SQLite : runs, jobs, cycle de vie new/open/closed, diff
-├── report.py            # export CSV
+├── filters.py           # filtres mots-clés + localisation (filters.yaml)
+├── report.py            # export CSV + rapport HTML (Jinja2)
 └── connectors/
     ├── __init__.py      # registre FETCHERS : ats -> fonction de fetch
     ├── greenhouse.py    # API boards-api.greenhouse.io (US + UE)
@@ -56,6 +60,8 @@ src/jobwatch/
     ├── lever.py         # API api.lever.co/v0/postings (liste JSON nue)
     ├── smartrecruiters.py # API api.smartrecruiters.com/v1 (pagination offset)
     └── workable.py      # POST apply.workable.com/api/v3 (pagination par curseur)
+templates/
+└── report.html.j2       # template Jinja2 du rapport HTML
 tests/
 ├── fixtures/            # réponses JSON réelles des API (extraits)
 ├── helpers.py           # chargement de fixtures + StubClient (tests sans réseau)
@@ -124,9 +130,17 @@ Notes de vérification :
   offset/limit) et Workable (Hugging Face 5 offres, Ascendis 70 offres,
   endpoint POST rétro-ingénieré, pagination par curseur). `HttpClient.post()`
   ajouté (mêmes règles réseau). Biogen reporté en phase 6 (Workday).
-- **Phase 5** (prochaine) — Filtres (mots-clés inclure/exclure, règles de
-  localisation : remote / France / Europe / EMEA, exclusion US) et rapport HTML
-  statique local (Jinja2), nouvelles offres en premier, regroupées par entreprise.
+- **Phase 5** ✅ — Filtres appliqués À LA LECTURE (`filters.yaml` + `filters.py` :
+  mots-clés include/exclude en mot entier, règle de localisation ordonnée
+  Europe > exclusion US > remote > exclusion) et rapport HTML statique Jinja2
+  (`templates/report.html.j2`, nouvelles offres d'abord, regroupées par entreprise,
+  auto-échappement HTML). Commande `report [--all]`. Essai à blanc sur la base
+  réelle : 18 offres sélectionnées sur 1253 ; mot-clé « ai » retiré car trop large
+  (rôles commerciaux). Limite documentée : un remote sans indice US ni Europe
+  (ex. Canada) est retenu par la règle 3.
+- **Phase 6** (prochaine) — Connecteur Workday (endpoint POST non documenté,
+  pagination) : sanofi.wd3/SanofiCareers, takeda.wd3/External, biibhr.wd3/external
+  (Biogen) + à découvrir avec toi : AstraZeneca/Alexion, Pfizer, Ipsen, argenx, NVIDIA.
 
 ## Concepts appris
 
@@ -152,3 +166,9 @@ Notes de vérification :
   d'un endpoint non documenté depuis un bundle JS minifié, validation stricte des
   clés de corps POST (« Not allowed »), stub à réponses séquencées pour tester
   la pagination, arbitrage robots.txt vs documentation officielle documenté.
+- **Phase 5** : filtrage à la lecture vs à la collecte (choix : lecture, pour
+  pouvoir faire évoluer les critères sans re-collecter), motifs « mot entier »
+  par lookarounds regex `(?<!\w)...(?!\w)` (préférés à `\b`), compilation des
+  motifs une fois (`__post_init__`), règle de localisation ordonnée, Jinja2
+  (templates, macros, filtres, auto-échappement contre l'injection HTML),
+  essai à blanc sur données réelles pour calibrer les motifs.

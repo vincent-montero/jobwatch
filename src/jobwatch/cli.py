@@ -4,7 +4,8 @@ Commandes :
 - list-companies : liste les entreprises configurées dans companies.yaml ;
 - fetch          : collecte les offres des entreprises actives, les enregistre
                    en base et affiche le diff (nouvelles / disparues) ;
-- export-csv     : exporte les offres de la base vers un fichier CSV.
+- export-csv     : exporte les offres de la base vers un fichier CSV ;
+- report         : génère le rapport HTML (filtré selon filters.yaml).
 """
 
 import argparse
@@ -12,7 +13,7 @@ import argparse
 from jobwatch.config import Company, load_companies
 from jobwatch.connectors import FETCHERS
 from jobwatch.http_client import HttpClient
-from jobwatch.report import export_csv
+from jobwatch.report import export_csv, generate_report
 from jobwatch.storage import Storage
 
 
@@ -43,6 +44,18 @@ def main() -> None:
         help="N'exporter que les offres avec ce status.",
     )
 
+    report_parser = subparsers.add_parser(
+        "report", help="Génère le rapport HTML (filtré selon filters.yaml)."
+    )
+    report_parser.add_argument(
+        "--output", default="report.html", help="Fichier de sortie (défaut : report.html)."
+    )
+    report_parser.add_argument(
+        "--all",
+        action="store_true",
+        help="Inclure toutes les offres de la base, sans appliquer les filtres.",
+    )
+
     args = parser.parse_args()
 
     if args.command == "list-companies":
@@ -51,6 +64,8 @@ def main() -> None:
         _fetch(company_filter=args.company)
     elif args.command == "export-csv":
         _export_csv(output=args.output, status=args.status)
+    elif args.command == "report":
+        _report(output=args.output, include_all=args.all)
 
 
 def _list_companies() -> None:
@@ -113,6 +128,11 @@ def _export_csv(output: str, status: str | None) -> None:
         jobs = storage.get_jobs(status=status)
     export_csv(jobs, output)
     print(f"{len(jobs)} offres exportées vers {output}")
+
+
+def _report(output: str, include_all: bool) -> None:
+    path = generate_report(output, include_all=include_all)
+    print(f"Rapport généré : {path}")
 
 
 if __name__ == "__main__":
