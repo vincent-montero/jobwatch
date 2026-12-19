@@ -1,0 +1,174 @@
+# Filtres de jobwatch — appliqués À LA LECTURE (au moment du rapport).
+# Tout est stocké en base ; ces règles ne font que sélectionner la vue.
+# Si tes critères évoluent, modifie ce fichier : pas besoin de re-collecter.
+#
+# Sémantique des motifs (mots-clés ET localisation) :
+#   - chaque entrée est cherchée comme MOT ou EXPRESSION ENTIÈRE
+#     (aucun caractère alphanumérique collé avant ou après) ;
+#   - insensible à la casse ;
+#   - ce sont des textes LITTÉRAUX (pas des regex) : « u.s. » cherche « u.s. » tel quel.
+# Conséquence : « data science » ne matche PAS « data scientist »
+# -> déclarer les deux variantes si besoin (voir include ci-dessous).
+
+keywords:
+  # Au moins un motif doit apparaître dans le TITRE ou le DEPARTEMENT.
+  include:
+    # Pilotage de programmes / assets / projets de bout en bout
+    - program lead
+    - programme lead
+    - project lead
+    - asset lead
+    - portfolio lead
+    - program manager
+    - programme manager
+    # Développement clinique
+    - clinical development
+    # Stratégie réglementaire
+    - regulatory
+    # Pharmacométrie / pharmacologie quantitative
+    - pharmacometric
+    - pharmacometrics
+    - quantitative pharmacology
+    # Data science / IA appliquée au développement du médicament
+    - data science
+    - data scientist
+    - machine learning
+    - artificial intelligence
+    - ai
+    # Suggestions (décommenter si souhaité) :
+    # - head of
+    # - director
+    # - pharmacokinetics
+    # - biostatistics
+    # - research scientist
+
+  # Aucun de ces motifs ne doit apparaître (titre ou department).
+  exclude:
+    - cro
+    - contract research
+    - clinical research organization
+
+location:
+  # Règle appliquée dans filters.py, DANS CET ORDRE :
+  #   1. un motif « europe » matche les lieux  -> retenu
+  #   2. sinon un motif « us » matche les lieux -> exclu (même si remote)
+  #   3. sinon si remote == True               -> retenu
+  #   4. sinon                                 -> exclu
+  #
+  # Limite connue : un remote sans indice US ni Europe (ex. « Remote - Canada »)
+  # est retenu par la règle 3. Pour affiner, ajouter des motifs (ex. « canada »)
+  # dans us_patterns, ou créer une future liste « autres Amériques ».
+
+  europe_patterns:
+    - france
+    - paris
+    - marseille
+    - lyon
+    - europe
+    - emea
+    - eu
+    - eea
+    - switzerland
+    - suisse
+    - zurich
+    - basel
+    - germany
+    - allemagne
+    - munich
+    - united kingdom
+    - uk
+    - london
+    - ireland
+    - dublin
+    - netherlands
+    - amsterdam
+    - belgium
+    - brussels
+    - spain
+    - madrid
+    - barcelona
+    - italy
+    - milan
+    - denmark
+    - copenhagen
+    - hellerup
+    - sweden
+    - stockholm
+    - norway
+    - oslo
+    - finland
+    - helsinki
+    - austria
+    - vienna
+    - poland
+    - warsaw
+    - portugal
+    - lisbon
+
+  us_patterns:
+    - united states
+    - usa
+    - u.s.
+    - us
+    - new york
+    - boston
+    - cambridge
+    - san francisco
+    - san diego
+    - palo alto
+    - seattle
+    - austin
+    - chicago
+    - princeton
+    - raleigh
+    - washington
+    - california
+    - texas
+    - massachusetts
+    - new jersey
+    # Codes d'États US (ex. « Boston, MA » sans pays). Les codes ambigus avec
+    # des mots courants sont volontairement omis : IN, ME, OR, LA, DE.
+    - AL
+    - AK
+    - AZ
+    - AR
+    - CA
+    - CO
+    - CT
+    - DC
+    - FL
+    - GA
+    - ID
+    - IL
+    - KS
+    - KY
+    - MD
+    - MA
+    - MI
+    - MN
+    - MS
+    - MO
+    - MT
+    - NE
+    - NV
+    - NH
+    - NJ
+    - NM
+    - NY
+    - NC
+    - ND
+    - OH
+    - OK
+    - PA
+    - RI
+    - SC
+    - SD
+    - TN
+    - TX
+    - UT
+    - VT
+    - VA
+    - WA
+    - WV
+    - WI
+    - WY
