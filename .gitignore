@@ -12,3 +12,7 @@ wheels/
 # Tool caches
 .ruff_cache/
 .pytest_cache/
+
+# Local data (base SQLite et exports)
+jobwatch.db
+jobs.csv
