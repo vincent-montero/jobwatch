@@ -1,0 +1,106 @@
+{
+  "jobs": [
+    {
+      "absolute_url": "https://job-boards.greenhouse.io/isomorphiclabs/jobs/6143052004",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": true
+        }
+      ],
+      "internal_job_id": 5199765004,
+      "location": {
+        "name": "Cambridge, MA"
+      },
+      "metadata": null,
+      "id": 6143052004,
+      "updated_at": "2026-08-19T08:43:47-04:00",
+      "requisition_id": "467",
+      "title": "Clinical Contracts Manager, Cambridge, MA ",
+      "company_name": "Isomorphic Labs",
+      "first_published": "2026-08-19T08:43:47-04:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Isomorphic Labs is applying frontier AI to help unlock deeper scientific insights, faster breakthroughs, and life-changing medicines with an ambition to solve all disease.&lt;/p&gt;\n&lt;p&gt;The future is coming. A future enabled and enriched by th... [tronqué pour la fixture]",
+      "departments": [
+        {
+          "id": 4124682004,
+          "name": "Clinical ",
+          "child_ids": [],
+          "parent_id": null
+        }
+      ],
+      "offices": [
+        {
+          "id": 4061239004,
+          "name": "Cambridge, MA",
+          "location": "Cambridge, Massachusetts, United States",
+          "child_ids": [
+            4061240004
+          ],
+          "parent_id": null
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": null
+    },
+    {
+      "absolute_url": "https://job-boards.greenhouse.io/isomorphiclabs/jobs/6264261004",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": true
+        }
+      ],
+      "internal_job_id": 5242127004,
+      "location": {
+        "name": "Cambridge, MA"
+      },
+      "metadata": null,
+      "id": 6264261004,
+      "updated_at": "2026-11-18T08:32:10-05:00",
+      "requisition_id": "528",
+      "title": "Clinical Trial Associate ",
+      "company_name": "Isomorphic Labs",
+      "first_published": "2026-11-18T08:32:10-05:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Isomorphic Labs is applying frontier AI to help unlock deeper scientific insights, faster breakthroughs, and life-changing medicines with an ambition to solve all disease.&lt;/p&gt;\n&lt;p&gt;The future is coming. A future enabled and enriched by th... [tronqué pour la fixture]",
+      "departments": [
+        {
+          "id": 4124682004,
+          "name": "Clinical ",
+          "child_ids": [],
+          "parent_id": null
+        }
+      ],
+      "offices": [
+        {
+          "id": 4061239004,
+          "name": "Cambridge, MA",
+          "location": "Cambridge, Massachusetts, United States",
+          "child_ids": [
+            4061240004
+          ],
+          "parent_id": null
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": null
+    }
+  ],
+  "meta": {
+    "total": 39
+  },
+  "_fixture_note": "Extrait réel de l'API (2 premières offres, HTML tronqué). Requête du 2026-12-19."
+}

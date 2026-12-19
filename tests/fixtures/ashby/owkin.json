@@ -1,0 +1,104 @@
+{
+  "jobs": [
+    {
+      "id": "9de3763d-8987-47dc-988d-1fa6a82d52a2",
+      "title": "Research Scientist – Foundation Models and Multimodal AI",
+      "department": "R&TECH",
+      "team": "Frontier Research",
+      "employmentType": "FullTime",
+      "location": "Paris ",
+      "secondaryLocations": [
+        {
+          "location": "Germany",
+          "address": {
+            "postalAddress": {
+              "addressCountry": "Germany"
+            }
+          }
+        },
+        {
+          "location": "France",
+          "address": {
+            "postalAddress": {
+              "addressCountry": "France"
+            }
+          }
+        },
+        {
+          "location": "UK",
+          "address": {
+            "postalAddress": {
+              "addressCountry": "United Kingdom"
+            }
+          }
+        }
+      ],
+      "publishedAt": "2026-11-13T14:20:50.414+00:00",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Hybrid",
+      "address": {
+        "postalAddress": {
+          "postalCode": "75009",
+          "addressRegion": " ",
+          "streetAddress": "14/16 Bd Poissonnière",
+          "addressCountry": "France",
+          "addressLocality": "Paris"
+        }
+      },
+      "jobUrl": "https://jobs.ashbyhq.com/owkin/9de3763d-8987-47dc-988d-1fa6a82d52a2",
+      "applyUrl": "https://jobs.ashbyhq.com/owkin/9de3763d-8987-47dc-988d-1fa6a82d52a2/application",
+      "descriptionHtml": "<h1>About us</h1><p style=\"min-height:1.5em\">Owkin is an agentic AI company pioneering Biological Artificial Superintelligence to solve problems in biology where human researchers alone have failed.<br />Owkin builds K Pro - an AI scientist for pharmaceutical research and strategic decision-making. ... [tronqué pour la fixture]",
+      "descriptionPlain": "ABOUT US\n\nOwkin is an agentic AI company pioneering Biological Artificial Superintelligence to solve problems in biology where human researchers alone have failed.\nOwkin builds K Pro - an AI scientist for pharmaceutical research and strategic decision-making. K Pro orchestrates a suite of AI skills ... [tronqué pour la fixture]"
+    },
+    {
+      "id": "df61cb5d-97ed-45bf-8bd8-5bf4733edc52",
+      "title": "Spontaneous Application - Biomedical",
+      "department": "Future Opportunities",
+      "team": "Future Opportunities",
+      "employmentType": "FullTime",
+      "location": "Paris ",
+      "secondaryLocations": [
+        {
+          "location": "France",
+          "address": {
+            "postalAddress": {
+              "addressCountry": "France"
+            }
+          }
+        },
+        {
+          "location": "Remote",
+          "address": null
+        },
+        {
+          "location": "UK",
+          "address": {
+            "postalAddress": {
+              "addressCountry": "United Kingdom"
+            }
+          }
+        }
+      ],
+      "publishedAt": "2026-11-06T15:26:51.687+00:00",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Hybrid",
+      "address": {
+        "postalAddress": {
+          "postalCode": "75009",
+          "addressRegion": " ",
+          "streetAddress": "14/16 Bd Poissonnière",
+          "addressCountry": "France",
+          "addressLocality": "Paris"
+        }
+      },
+      "jobUrl": "https://jobs.ashbyhq.com/owkin/df61cb5d-97ed-45bf-8bd8-5bf4733edc52",
+      "applyUrl": "https://jobs.ashbyhq.com/owkin/df61cb5d-97ed-45bf-8bd8-5bf4733edc52/application",
+      "descriptionHtml": "<h1>About us</h1><p style=\"min-height:1.5em\">Owkin is an agentic AI company pioneering Biological Artificial Superintelligence to solve problems in biology where human researchers alone have failed.<br />Owkin builds K Pro - an AI scientist for pharmaceutical research and strategic decision-making. ... [tronqué pour la fixture]",
+      "descriptionPlain": "ABOUT US\n\nOwkin is an agentic AI company pioneering Biological Artificial Superintelligence to solve problems in biology where human researchers alone have failed.\nOwkin builds K Pro - an AI scientist for pharmaceutical research and strategic decision-making. K Pro orchestrates a suite of AI skills ... [tronqué pour la fixture]"
+    }
+  ],
+  "apiVersion": "1",
+  "_fixture_note": "Extrait réel de l'API Ashby (2 premières offres, HTML tronqué). Requête du 2026-12-19."
+}

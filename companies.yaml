@@ -1,0 +1,46 @@
+# Liste des entreprises suivies par jobwatch.
+#
+# ats   : le connecteur à utiliser (greenhouse, ashby, ...)
+# token : identifiant propre à l'ATS
+#         - Greenhouse : le "board token" (ex. job-boards.greenhouse.io/<token>)
+#         - Ashby       : le nom du board (ex. jobs.ashbyhq.com/<token>)
+# active: false pour mettre une entreprise en pause sans la supprimer.
+#
+# Tokens vérifiés réellement le 2026-12-19 (voir README).
+
+companies:
+  - name: Anthropic
+    category: tech
+    ats: greenhouse
+    token: anthropic
+    active: true
+
+  - name: Isomorphic Labs
+    category: biotech
+    ats: greenhouse
+    token: isomorphiclabs
+    active: true
+
+  - name: Ultragenyx
+    category: biotech
+    ats: greenhouse
+    token: ultragenyxpharmaceutical
+    active: true
+
+  - name: Kyowa Kirin
+    category: pharma
+    ats: greenhouse
+    token: kyowakirinusa90
+    active: true
+
+  - name: Bioptimus
+    category: biotech
+    ats: greenhouse
+    token: bioptimus8
+    active: true
+
+  - name: Owkin
+    category: tech
+    ats: ashby
+    token: owkin
+    active: true
