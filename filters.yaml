@@ -34,7 +34,11 @@ keywords:
     - data scientist
     - machine learning
     - artificial intelligence
-    - ai
+    # NB : le motif « ai » seul a été retiré le 2026-12-19 après essai à blanc :
+    # il sélectionnait surtout des rôles commerciaux (« Applied AI Architect »).
+    # Pour rattraper des titres IA précis, décommenter des motifs ciblés :
+    # - ai scientist
+    # - ai research
     # Suggestions (décommenter si souhaité) :
     # - head of
     # - director
