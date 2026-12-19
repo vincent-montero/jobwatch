@@ -25,3 +25,18 @@ Format réel : **liste JSON nue** (pas de pagination).
 - `palantir.json`, `runlaminar.json` : réponses réelles de boards **NON suivis**,
   utilisées comme fixtures *structurelles* pour tester le parsing (2 offres chacune,
   descriptions retirées). Ces entreprises ne sont pas dans companies.yaml.
+
+## smartrecruiters/ — API `api.smartrecruiters.com/v1/companies/{id}/postings`
+
+- `sobi.json` : réponse réelle du board **suivi** Sobi (2 offres sur 83, `totalFound`
+  conservé réel). Pagination offset/limit testée avec un stub à réponses séquencées.
+
+## workable/ — API `apply.workable.com/api/v3/accounts/{slug}/jobs` (POST)
+
+Endpoint non documenté, rétro-ingénieré depuis le frontend. Pagination par curseur
+(`nextPage` renvoyé dans le corps sous la clé `token`).
+- `huggingface.json` : board **suivi**, 2 offres sur 5 (page unique).
+- `ascendis-pharma.json` : board **suivi**, 2 offres sur 70, `nextPage` retiré
+  volontairement (test mono-page).
+- `ascendis-pharma-page2.json` : vraie page 2 obtenue avec le curseur de la page 1
+  (1 offre, `nextPage` retiré pour terminer la pagination dans le test).

@@ -1,0 +1,244 @@
+{
+  "offset": 0,
+  "limit": 100,
+  "totalFound": 83,
+  "content": [
+    {
+      "id": "744000167961238",
+      "name": "Hematology Clinical Account Manager/Senior Clinical Account Manager - Boston North ",
+      "uuid": "fb967f6a-2b9e-439a-bb59-3eeea0e4b346",
+      "jobAdId": "bb70eb94-2598-41e1-8ce9-e00902bd62fa",
+      "defaultJobAd": true,
+      "refNumber": "REF1840B",
+      "company": {
+        "identifier": "Sobi",
+        "name": "Sobi"
+      },
+      "releasedDate": "2026-12-18T20:38:11.754Z",
+      "location": {
+        "city": "Boston",
+        "region": "MA",
+        "country": "us",
+        "remote": true,
+        "hybrid": false,
+        "latitude": "42.3555076",
+        "longitude": "-71.0565364",
+        "fullLocation": "Boston, MA, United States"
+      },
+      "industry": {
+        "id": "pharmaceuticals",
+        "label": "Pharmaceuticals"
+      },
+      "department": {},
+      "function": {
+        "id": "science",
+        "label": "Science"
+      },
+      "typeOfEmployment": {
+        "id": "permanent",
+        "label": "Full-time"
+      },
+      "experienceLevel": {
+        "id": "mid_senior_level",
+        "label": "Mid-Senior Level"
+      },
+      "customField": [
+        {
+          "fieldId": "656ed8a52a2a617e0a6eeb0d",
+          "fieldLabel": "Sobi department",
+          "valueId": "5503",
+          "valueLabel": "US Hematology Sales"
+        },
+        {
+          "fieldId": "656ed921cc948c7b70b46587",
+          "fieldLabel": "Sobi employment type",
+          "valueId": "364",
+          "valueLabel": "Permanent"
+        },
+        {
+          "fieldId": "656ed8f854be581caf5d8775",
+          "fieldLabel": "Sobi Location",
+          "valueId": "198",
+          "valueLabel": "United States"
+        },
+        {
+          "fieldId": "656ed8cdaea8295284b9080c",
+          "fieldLabel": "Sobi region",
+          "valueId": "ecc49c7c-17d4-4a45-8ef6-d1c4994b2b36",
+          "valueLabel": "North America (Canada, United States)"
+        },
+        {
+          "fieldId": "656eda03aea8295284b9080e",
+          "fieldLabel": "Replacing an employee in Sweden please confirm (Union consultation has taken place)",
+          "valueId": "42925cdc-8060-44e3-b4a1-b1608913ef23",
+          "valueLabel": "N/A"
+        },
+        {
+          "fieldId": "6569ebe7bffb640cbc8c7fec",
+          "fieldLabel": "Brands",
+          "valueId": "default",
+          "valueLabel": "Sobi"
+        },
+        {
+          "fieldId": "656ed9a218e30616a049ab49",
+          "fieldLabel": "Addition or replacement in Bud/Fcst?",
+          "valueId": "0d729f62-b62d-4e91-8c60-9229e11def11",
+          "valueLabel": "Replacement"
+        },
+        {
+          "fieldId": "COUNTRY",
+          "fieldLabel": "Country/Region",
+          "valueId": "us",
+          "valueLabel": "United States"
+        },
+        {
+          "fieldId": "656ed98f2a2a617e0a6eeb0e",
+          "fieldLabel": "People management responsibility",
+          "valueId": "444bca4b-4cc5-44d0-9cb4-3890c753dfc3",
+          "valueLabel": "No"
+        },
+        {
+          "fieldId": "656ed93d54be581caf5d8776",
+          "fieldLabel": "Job level",
+          "valueId": "db1ba179-7759-4027-a520-86480689ef1e",
+          "valueLabel": "06"
+        },
+        {
+          "fieldId": "656ed8e4488dfe7a962ae0c5",
+          "fieldLabel": "Sobi function",
+          "valueId": "248b170f-bd04-4fb8-b617-3ea5eed2c8a4",
+          "valueLabel": "North America"
+        },
+        {
+          "fieldId": "656ed90c6039d36cb1d29307",
+          "fieldLabel": "Sobi cost center",
+          "valueId": "5615",
+          "valueLabel": "3125508"
+        }
+      ],
+      "visibility": "PUBLIC",
+      "ref": "https://api.smartrecruiters.com/v1/companies/sobi/postings/744000167961238",
+      "language": {
+        "code": "en",
+        "label": "English",
+        "labelNative": "English (US)"
+      }
+    },
+    {
+      "id": "744000167940474",
+      "name": "Gestionnaire principal(e) de comptes cliniques, néphrologie et hématologie - Nephrology / Hematology Senior CAM ",
+      "uuid": "5cd17c23-1d1f-4b3a-98d8-ce08c2c1c051",
+      "jobAdId": "503a30d1-01f9-47f9-a461-b82defd83a52",
+      "defaultJobAd": true,
+      "refNumber": "REF1859O",
+      "company": {
+        "identifier": "Sobi",
+        "name": "Sobi"
+      },
+      "releasedDate": "2026-12-18T17:33:32.472Z",
+      "location": {
+        "city": "Montreal",
+        "region": "QC",
+        "country": "ca",
+        "remote": true,
+        "hybrid": false,
+        "latitude": "45.5018869",
+        "longitude": "-73.56739189999999",
+        "fullLocation": "Montreal, QC, Canada"
+      },
+      "industry": {
+        "id": "pharmaceuticals",
+        "label": "Pharmaceuticals"
+      },
+      "department": {},
+      "function": {
+        "id": "sales",
+        "label": "Sales"
+      },
+      "typeOfEmployment": {
+        "id": "permanent",
+        "label": "Full-time"
+      },
+      "experienceLevel": {
+        "id": "director",
+        "label": "Director"
+      },
+      "customField": [
+        {
+          "fieldId": "656ed8a52a2a617e0a6eeb0d",
+          "fieldLabel": "Sobi department",
+          "valueId": "1284",
+          "valueLabel": "Canada"
+        },
+        {
+          "fieldId": "6569ebe7bffb640cbc8c7fec",
+          "fieldLabel": "Brands",
+          "valueId": "default",
+          "valueLabel": "Sobi"
+        },
+        {
+          "fieldId": "656ed9a218e30616a049ab49",
+          "fieldLabel": "Addition or replacement in Bud/Fcst?",
+          "valueId": "0d729f62-b62d-4e91-8c60-9229e11def11",
+          "valueLabel": "Replacement"
+        },
+        {
+          "fieldId": "COUNTRY",
+          "fieldLabel": "Country/Region",
+          "valueId": "ca",
+          "valueLabel": "Canada"
+        },
+        {
+          "fieldId": "656ed98f2a2a617e0a6eeb0e",
+          "fieldLabel": "People management responsibility",
+          "valueId": "444bca4b-4cc5-44d0-9cb4-3890c753dfc3",
+          "valueLabel": "No"
+        },
+        {
+          "fieldId": "656ed921cc948c7b70b46587",
+          "fieldLabel": "Sobi employment type",
+          "valueId": "364",
+          "valueLabel": "Permanent"
+        },
+        {
+          "fieldId": "656ed8e4488dfe7a962ae0c5",
+          "fieldLabel": "Sobi function",
+          "valueId": "248b170f-bd04-4fb8-b617-3ea5eed2c8a4",
+          "valueLabel": "North America"
+        },
+        {
+          "fieldId": "656ed8f854be581caf5d8775",
+          "fieldLabel": "Sobi Location",
+          "valueId": "198",
+          "valueLabel": "United States"
+        },
+        {
+          "fieldId": "656ed90c6039d36cb1d29307",
+          "fieldLabel": "Sobi cost center",
+          "valueId": "2436",
+          "valueLabel": "3135501"
+        },
+        {
+          "fieldId": "656ed8cdaea8295284b9080c",
+          "fieldLabel": "Sobi region",
+          "valueId": "ecc49c7c-17d4-4a45-8ef6-d1c4994b2b36",
+          "valueLabel": "North America (Canada, United States)"
+        },
+        {
+          "fieldId": "656eda03aea8295284b9080e",
+          "fieldLabel": "Replacing an employee in Sweden please confirm (Union consultation has taken place)",
+          "valueId": "42925cdc-8060-44e3-b4a1-b1608913ef23",
+          "valueLabel": "N/A"
+        }
+      ],
+      "visibility": "PUBLIC",
+      "ref": "https://api.smartrecruiters.com/v1/companies/sobi/postings/744000167940474",
+      "language": {
+        "code": "fr",
+        "label": "French",
+        "labelNative": "français"
+      }
+    }
+  ],
+  "_fixture_note": "Réponse réelle de l'API SmartRecruiters (board suivi Sobi, 2 premières offres sur 83). Requête du 2026-12-19. totalFound conservé réel (83) : les tests de pagination utilisent un stub à réponses séquencées."
+}

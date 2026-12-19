@@ -1,0 +1,73 @@
+{
+  "results": [
+    {
+      "id": 6209971,
+      "shortcode": "3DE0AD5FDF",
+      "title": "Senior Manager, Statistical Programming - Job ID: 2068CA",
+      "remote": false,
+      "location": {
+        "city": "Palo Alto",
+        "country": "United States",
+        "countryCode": "US",
+        "region": "California"
+      },
+      "locations": [
+        {
+          "city": "Palo Alto",
+          "country": "United States",
+          "countryCode": "US",
+          "hidden": false,
+          "region": "California"
+        }
+      ],
+      "state": "published",
+      "isInternal": false,
+      "code": "2068CA, 1646, 2065, 2066",
+      "published": "2026-12-18T00:00:00.000Z",
+      "type": "full",
+      "language": "en",
+      "department": [
+        "Global Biometrics"
+      ],
+      "accountUid": "3af3a9de-0892-4781-92e3-138bb7703973",
+      "approvalStatus": "approved",
+      "workplace": "hybrid"
+    },
+    {
+      "id": 6312251,
+      "shortcode": "D2F371225B",
+      "title": "Senior Clinical Trial Manager",
+      "remote": false,
+      "location": {
+        "city": "Hellerup",
+        "country": "Denmark",
+        "countryCode": "DK",
+        "region": "Region of Southern Denmark"
+      },
+      "locations": [
+        {
+          "city": "Hellerup",
+          "country": "Denmark",
+          "countryCode": "DK",
+          "hidden": false,
+          "region": "Region of Southern Denmark"
+        }
+      ],
+      "state": "published",
+      "isInternal": false,
+      "code": null,
+      "published": "2026-12-18T00:00:00.000Z",
+      "type": "full",
+      "language": "en",
+      "department": [
+        "Endocrine and Rare Disease Medical Sciences",
+        "Clinical Operations, ERDMS"
+      ],
+      "accountUid": "3af3a9de-0892-4781-92e3-138bb7703973",
+      "approvalStatus": "approved",
+      "workplace": "on_site"
+    }
+  ],
+  "total": 70,
+  "_fixture_note": "Réponse réelle de l'API Workable (board suivi ascendis-pharma, 2 premières offres sur 70). nextPage RETIRÉ volontairement pour le test mono-page ; le test de pagination injecte un curseur. Requête POST du 2026-12-19."
+}

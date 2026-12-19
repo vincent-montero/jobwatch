@@ -28,7 +28,7 @@ class StubResponse:
 
 
 class StubClient:
-    """Simule HttpClient : get() renvoie une réponse construite depuis une fixture.
+    """Simule HttpClient : get/post renvoient une réponse construite depuis une fixture.
 
     Permet de tester les connecteurs sans aucun appel réseau, et de vérifier
     l'URL appelée via requested_urls.
@@ -37,7 +37,35 @@ class StubClient:
     def __init__(self, payload: Any) -> None:
         self._payload = payload
         self.requested_urls: list[str] = []
+        self.requested_bodies: list[dict | None] = []
 
     def get(self, url: str) -> StubResponse:
         self.requested_urls.append(url)
         return StubResponse(self._payload)
+
+    def post(self, url: str, json: dict | None = None) -> StubResponse:
+        self.requested_urls.append(url)
+        self.requested_bodies.append(json)
+        return StubResponse(self._payload)
+
+
+class SequenceStubClient:
+    """Simule HttpClient avec une SUITE de réponses (pour tester la pagination).
+
+    Chaque appel dépile la réponse suivante ; quand la suite est épuisée,
+    l'appel suivant échoue bruyamment (IndexError) plutôt que de boucler.
+    """
+
+    def __init__(self, payloads: list[Any]) -> None:
+        self._payloads = list(payloads)
+        self.requested_urls: list[str] = []
+        self.requested_bodies: list[dict | None] = []
+
+    def get(self, url: str) -> StubResponse:
+        self.requested_urls.append(url)
+        return StubResponse(self._payloads.pop(0))
+
+    def post(self, url: str, json: dict | None = None) -> StubResponse:
+        self.requested_urls.append(url)
+        self.requested_bodies.append(json)
+        return StubResponse(self._payloads.pop(0))

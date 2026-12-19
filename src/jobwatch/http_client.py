@@ -8,6 +8,7 @@ Applique les règles réseau du projet :
 """
 
 import time
+from typing import Any
 
 import httpx
 
@@ -38,7 +39,15 @@ class HttpClient:
         self._last_request_at: dict[str, float] = {}
 
     def get(self, url: str) -> httpx.Response:
-        """GET avec retries.
+        """GET avec retries (voir _request)."""
+        return self._request("GET", url)
+
+    def post(self, url: str, json: dict | None = None) -> httpx.Response:
+        """POST avec corps JSON et retries (voir _request)."""
+        return self._request("POST", url, json=json)
+
+    def _request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
+        """Requête avec retries.
 
         Lève httpx.HTTPStatusError si l'erreur persiste après les retries,
         ou immédiatement pour les erreurs 4xx définitives (404, 403...).
@@ -47,7 +56,7 @@ class HttpClient:
         for attempt in range(self._max_retries + 1):
             self._throttle(host)
             try:
-                response = self._client.get(url)
+                response = self._client.request(method, url, **kwargs)
             except httpx.TransportError:
                 # Erreur réseau (DNS, timeout, connexion refusée) : transitoire.
                 if attempt < self._max_retries:

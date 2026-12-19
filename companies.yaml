@@ -56,3 +56,21 @@ companies:
     ats: lever
     token: aqemia.com
     active: true
+
+  - name: Sobi
+    category: pharma
+    ats: smartrecruiters
+    token: Sobi
+    active: true
+
+  - name: Hugging Face
+    category: tech
+    ats: workable
+    token: huggingface
+    active: true
+
+  - name: Ascendis Pharma
+    category: biotech
+    ats: workable
+    token: ascendis-pharma
+    active: true

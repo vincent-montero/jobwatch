@@ -12,13 +12,22 @@ from jobwatch.config import Company, load_companies
 def test_load_real_companies_file() -> None:
     companies = load_companies()
     # Penser à mettre à jour ce test quand companies.yaml change.
-    assert len(companies) == 8
+    assert len(companies) == 11
     assert all(c.active for c in companies)
     # Tous les ATS déclarés doivent avoir un connecteur.
-    assert {c.ats for c in companies} <= {"greenhouse", "ashby", "lever"}
+    assert {c.ats for c in companies} <= {
+        "greenhouse",
+        "ashby",
+        "lever",
+        "smartrecruiters",
+        "workable",
+    }
     tokens = {c.token for c in companies}
     assert "mistral.ai" in tokens
     assert "aqemia.com" in tokens
+    assert "Sobi" in tokens
+    assert "huggingface" in tokens
+    assert "ascendis-pharma" in tokens
 
 
 def test_company_default_active() -> None:

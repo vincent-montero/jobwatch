@@ -53,7 +53,9 @@ src/jobwatch/
     ├── __init__.py      # registre FETCHERS : ats -> fonction de fetch
     ├── greenhouse.py    # API boards-api.greenhouse.io (US + UE)
     ├── ashby.py         # API api.ashbyhq.com/posting-api
-    └── lever.py         # API api.lever.co/v0/postings (liste JSON nue)
+    ├── lever.py         # API api.lever.co/v0/postings (liste JSON nue)
+    ├── smartrecruiters.py # API api.smartrecruiters.com/v1 (pagination offset)
+    └── workable.py      # POST apply.workable.com/api/v3 (pagination par curseur)
 tests/
 ├── fixtures/            # réponses JSON réelles des API (extraits)
 ├── helpers.py           # chargement de fixtures + StubClient (tests sans réseau)
@@ -75,6 +77,9 @@ donc `import jobwatch` fonctionne partout sans manipulation de `PYTHONPATH`.
 | Owkin | Ashby | `owkin` | 8 |
 | Mistral AI | Ashby | `mistral.ai` | 294 |
 | Aqemia | Lever | `aqemia.com` | 0 (board vide au 2026-12-19) |
+| Sobi | SmartRecruiters | `Sobi` | 83 |
+| Hugging Face | Workable | `huggingface` | 5 |
+| Ascendis Pharma | Workable | `ascendis-pharma` | 70 |
 
 Notes de vérification :
 - L'hôte `boards-api.eu.greenhouse.io` **n'existe pas** : l'API Greenhouse unique
@@ -86,6 +91,12 @@ Notes de vérification :
 - Phase 3 : Mistral utilise Ashby (pas Lever) ; le board Lever d'Aqemia (slug
   `aqemia.com`, instance US) existe mais était vide à la vérification ; InstaDeep
   (site WordPress à board JavaScript, pas d'API publique) est reporté en phase 7.
+- Phase 4 : Biogen utilise Workday (`biibhr.wd3.myworkdayjobs.com/external`,
+  reporté en phase 6). SmartRecruiters : le robots.txt de l'hôte API interdit tout
+  mais la documentation officielle désigne l'endpoint Posting API comme public par
+  design — choix validé par l'utilisateur, documenté dans le connecteur. Workable :
+  endpoint POST non documenté extrait du bundle JS du frontend, pagination par
+  curseur `nextPage` (clé `token` dans le corps).
 
 ## Règles réseau (appliquées dans http_client.py)
 
@@ -109,8 +120,13 @@ Notes de vérification :
   connecteur Ashby existant (294 offres). Aqemia configurée sur Lever (board vide :
   cas réel géré). Fixtures Lever structurelles issues de boards réels non suivis
   (palantir, runlaminar), étiquetées dans `tests/fixtures/README.md`.
-- **Phase 4** (prochaine) — Connecteurs SmartRecruiters (Sobi, Biogen) et Workable
-  (ascendis-pharma, huggingface) : endpoints publics à trouver et vérifier.
+- **Phase 4** ✅ — Connecteurs SmartRecruiters (Sobi, 83 offres, pagination
+  offset/limit) et Workable (Hugging Face 5 offres, Ascendis 70 offres,
+  endpoint POST rétro-ingénieré, pagination par curseur). `HttpClient.post()`
+  ajouté (mêmes règles réseau). Biogen reporté en phase 6 (Workday).
+- **Phase 5** (prochaine) — Filtres (mots-clés inclure/exclure, règles de
+  localisation : remote / France / Europe / EMEA, exclusion US) et rapport HTML
+  statique local (Jinja2), nouvelles offres en premier, regroupées par entreprise.
 
 ## Concepts appris
 
@@ -131,3 +147,8 @@ Notes de vérification :
   choix de normalisation (hybrid -> None), fixtures structurelles étiquetées,
   bug attrapé en conditions réelles (filtre `--company` en égalité exacte au lieu
   de sous-chaîne, silence trompeur) corrigé avec test de non-régression.
+- **Phase 4** : pagination à offset (SmartRecruiters) vs pagination par curseur
+  (Workable, curseur `nextPage` renvoyé sous la clé `token`), rétro-ingénierie
+  d'un endpoint non documenté depuis un bundle JS minifié, validation stricte des
+  clés de corps POST (« Not allowed »), stub à réponses séquencées pour tester
+  la pagination, arbitrage robots.txt vs documentation officielle documenté.

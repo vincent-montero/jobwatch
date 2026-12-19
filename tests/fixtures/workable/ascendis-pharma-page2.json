@@ -1,0 +1,75 @@
+{
+  "results": [
+    {
+      "id": 6338383,
+      "shortcode": "56A7E2A50D",
+      "title": "Medical Science Liaison - Job ID: 2114",
+      "remote": true,
+      "location": {
+        "city": "",
+        "country": "United States",
+        "countryCode": "US",
+        "region": "District of Columbia"
+      },
+      "locations": [
+        {
+          "city": "",
+          "country": "United States",
+          "countryCode": "US",
+          "hidden": false,
+          "region": "District of Columbia"
+        },
+        {
+          "city": "Baltimore",
+          "country": "United States",
+          "countryCode": "US",
+          "hidden": false,
+          "region": "Maryland"
+        },
+        {
+          "city": "",
+          "country": "United States",
+          "countryCode": "US",
+          "hidden": false,
+          "region": "Virginia"
+        },
+        {
+          "city": "Cleveland",
+          "country": "United States",
+          "countryCode": "US",
+          "hidden": false,
+          "region": "Ohio"
+        },
+        {
+          "city": "Columbus",
+          "country": "United States",
+          "countryCode": "US",
+          "hidden": false,
+          "region": "Ohio"
+        },
+        {
+          "city": "Cincinnati",
+          "country": "United States",
+          "countryCode": "US",
+          "hidden": false,
+          "region": "Ohio"
+        }
+      ],
+      "state": "published",
+      "isInternal": false,
+      "code": "2114",
+      "published": "2026-12-15T00:00:00.000Z",
+      "type": "full",
+      "language": "en",
+      "department": [
+        "US Medical",
+        "Field Medical"
+      ],
+      "accountUid": "3af3a9de-0892-4781-92e3-138bb7703973",
+      "approvalStatus": "approved",
+      "workplace": "remote"
+    }
+  ],
+  "total": 70,
+  "_fixture_note": "Réponse réelle de l'API Workable (board ascendis-pharma, PAGE 2 obtenue avec le curseur nextPage de la page 1 ; 1ère offre conservée, nextPage retiré pour terminer la pagination dans le test). Requête POST du 2026-12-19."
+}

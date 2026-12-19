@@ -6,10 +6,12 @@ Chaque module de connecteur expose la même interface :
 FETCHERS associe le nom d'ATS déclaré dans companies.yaml à sa fonction de fetch.
 """
 
-from jobwatch.connectors import ashby, greenhouse, lever
+from jobwatch.connectors import ashby, greenhouse, lever, smartrecruiters, workable
 
 FETCHERS = {
     "greenhouse": greenhouse.fetch_jobs,
     "ashby": ashby.fetch_jobs,
     "lever": lever.fetch_jobs,
+    "smartrecruiters": smartrecruiters.fetch_jobs,
+    "workable": workable.fetch_jobs,
 }

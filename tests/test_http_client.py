@@ -1,5 +1,6 @@
 """Tests du client HTTP, sans réseau : httpx.MockTransport simule le serveur."""
 
+import json
 import time
 
 import httpx
@@ -87,6 +88,23 @@ def test_no_retry_on_404() -> None:
             client.get("https://example.com/jobs")
 
     assert calls == 1
+
+
+def test_post_sends_json_body() -> None:
+    """POST envoie bien le corps JSON (utilisé par le connecteur Workable)."""
+    captured: dict = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["method"] = request.method
+        captured["body"] = request.read().decode()
+        return httpx.Response(200, json={"ok": True})
+
+    with make_client(handler) as client:
+        response = client.post("https://example.com/jobs", json={"query": ""})
+
+    assert response.status_code == 200
+    assert captured["method"] == "POST"
+    assert json.loads(captured["body"]) == {"query": ""}
 
 
 def test_retry_exhaustion_raises() -> None:
