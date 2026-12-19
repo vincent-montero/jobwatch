@@ -59,7 +59,8 @@ src/jobwatch/
     ├── ashby.py         # API api.ashbyhq.com/posting-api
     ├── lever.py         # API api.lever.co/v0/postings (liste JSON nue)
     ├── smartrecruiters.py # API api.smartrecruiters.com/v1 (pagination offset)
-    └── workable.py      # POST apply.workable.com/api/v3 (pagination par curseur)
+    ├── workable.py      # POST apply.workable.com/api/v3 (pagination par curseur)
+    └── workday.py       # POST {host}/wday/cxs/{tenant}/{site}/jobs (20/page)
 templates/
 └── report.html.j2       # template Jinja2 du rapport HTML
 tests/
@@ -86,6 +87,13 @@ donc `import jobwatch` fonctionne partout sans manipulation de `PYTHONPATH`.
 | Sobi | SmartRecruiters | `Sobi` | 83 |
 | Hugging Face | Workable | `huggingface` | 5 |
 | Ascendis Pharma | Workable | `ascendis-pharma` | 70 |
+| Sanofi | Workday | `https://sanofi.wd3.myworkdayjobs.com/SanofiCareers` | 1160 |
+| Biogen | Workday | `https://biibhr.wd3.myworkdayjobs.com/external` | 233 |
+| argenx | Workday | `https://argenx.wd3.myworkdayjobs.com/External_Careers` | 179 |
+| AstraZeneca | Workday | `https://astrazeneca.wd3.myworkdayjobs.com/Careers` | 1373 |
+| Takeda | Workday | `https://takeda.wd3.myworkdayjobs.com/External` | ? (maintenance au 2026-12-19) |
+| Ipsen | Workday | `https://ipsen.wd103.myworkdayjobs.com/Ipsen_Careers` | ? (429 WAF à la vérif) |
+| Pfizer | Workday | `https://pfizer.wd1.myworkdayjobs.com/PfizerCareers` | ? (429 WAF à la vérif) |
 
 Notes de vérification :
 - L'hôte `boards-api.eu.greenhouse.io` **n'existe pas** : l'API Greenhouse unique
@@ -138,9 +146,20 @@ Notes de vérification :
   réelle : 18 offres sélectionnées sur 1253 ; mot-clé « ai » retiré car trop large
   (rôles commerciaux). Limite documentée : un remote sans indice US ni Europe
   (ex. Canada) est retenu par la règle 3.
-- **Phase 6** (prochaine) — Connecteur Workday (endpoint POST non documenté,
-  pagination) : sanofi.wd3/SanofiCareers, takeda.wd3/External, biibhr.wd3/external
-  (Biogen) + à découvrir avec toi : AstraZeneca/Alexion, Pfizer, Ipsen, argenx, NVIDIA.
+- **Phase 6** ✅ — Connecteur Workday (endpoint POST non documenté, 20 offres/page,
+  token = URL de base du site parsée en host/tenant/site). 7 entreprises ajoutées
+  (Sanofi, Biogen, argenx, AstraZeneca vérifiés ; Takeda en maintenance, Ipsen et
+  Pfizer en 429 WAF à la vérification — à retester). Fetch réel argenx : 179/179
+  offres. Bug réel attrapé et corrigé : le champ `total` vaut 0 sur les pages
+  suivantes → terminaison sur « page partielle » (< 20 résultats). Limite WAF
+  documentée : Cloudflare throttle après ~2-3 requêtes rapprochées (cooldown de
+  plusieurs minutes) ; la CLI isole les erreurs par entreprise et préserve les
+  données. À calibrer : les lieux Workday (« Verna », « Germany - Field ») dans
+  filters.yaml après un fetch Sanofi.
+- **Phase 7** (prochaine) — Sources moins structurées : InstaDeep (WordPress),
+  flux RSS Avature (Astellas), SAP SuccessFactors (Servier, Chiesi, Recordati,
+  Daiichi Sankyo, LEO Pharma, Alnylam, Grünenthal), tableaux HTML (Novartis,
+  Lundbeck). Commencer par RSS/sitemap avant parsing HTML.
 
 ## Concepts appris
 
@@ -172,3 +191,9 @@ Notes de vérification :
   motifs une fois (`__post_init__`), règle de localisation ordonnée, Jinja2
   (templates, macros, filtres, auto-échappement contre l'injection HTML),
   essai à blanc sur données réelles pour calibrer les motifs.
+- **Phase 6** : parsing d'URL (urlparse) pour dériver host/tenant/site d'un token,
+  terminaison de pagination robuste (« page partielle » plutôt que champ total,
+  qui vaut 0 sur les pages suivantes — bug attrapé en réel), dates ISO sans
+  timezone (mise en UTC explicite), gestion de la variabilité des formats
+  (identifiants de réquisition, locationsText), comportement face à un WAF
+  (429, cooldowns, pages de maintenance) : échec isolé et données préservées.

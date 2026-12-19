@@ -1,0 +1,26 @@
+{
+  "total": 1373,
+  "jobPostings": [
+    {
+      "title": "MR-呼吸全病程管理事业部-常熟",
+      "externalPath": "/job/China/MR--_R-266493",
+      "timeType": "Full time",
+      "locationsText": "China",
+      "postedOn": "Posted Today",
+      "bulletFields": [
+        "R-266493"
+      ]
+    },
+    {
+      "title": "Director Medical Training",
+      "externalPath": "/job/US---Wilmington---DE/Director-Medical-Training_R-264886",
+      "timeType": "Full time",
+      "locationsText": "US - Wilmington - DE",
+      "postedOn": "Posted Yesterday",
+      "bulletFields": [
+        "R-264886"
+      ]
+    }
+  ],
+  "_fixture_note": "Réponse réelle de l'API Workday (AstraZeneca, astrazeneca.wd3.myworkdayjobs.com/Careers, 2 premières offres). Requête POST du 2026-12-19."
+}

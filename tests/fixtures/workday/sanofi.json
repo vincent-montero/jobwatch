@@ -1,0 +1,28 @@
+{
+  "total": 1160,
+  "jobPostings": [
+    {
+      "title": "Head of Site HSSE",
+      "externalPath": "/job/Verna/Head-of-Site-HSSE_R2883328",
+      "timeType": "Full time",
+      "locationsText": "Verna",
+      "postedOn": "Posted Today",
+      "startDate": "2026-12-19",
+      "bulletFields": [
+        "R2883328"
+      ]
+    },
+    {
+      "title": "Packaging Engineer",
+      "externalPath": "/job/Northborough-MA/Packaging-Engineer_R2880458-1",
+      "timeType": "Full time",
+      "locationsText": "Northborough, MA",
+      "postedOn": "Posted Today",
+      "startDate": "2026-12-19",
+      "bulletFields": [
+        "R2880458"
+      ]
+    }
+  ],
+  "_fixture_note": "Réponse réelle de l'API Workday (Sanofi, sanofi.wd3.myworkdayjobs.com/SanofiCareers, 2 premières offres sur 1160). Requête POST du 2026-12-19. Pagination offset/limit (20/page max)."
+}

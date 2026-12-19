@@ -1,0 +1,24 @@
+{
+  "total": 179,
+  "jobPostings": [
+    {
+      "title": "US Patent Attorney – Sr. Patent Counsel, Program Strategy & Litigation",
+      "externalPath": "/job/Boston-MA/US-Patent-Attorney---Sr-Patent-Counsel--Program-Strategy---Litigation_REQ-4815",
+      "locationsText": "2 Locations",
+      "postedOn": "Posted Yesterday",
+      "bulletFields": [
+        "REQ-4815"
+      ]
+    },
+    {
+      "title": "US Patent Attorney, Sr. Patent Counsel, Program Strategy & Development",
+      "externalPath": "/job/Boston-MA/US-Patent-Attorney--Sr-Patent-Counsel--Program-Strategy---Development_REQ-4814",
+      "locationsText": "2 Locations",
+      "postedOn": "Posted Yesterday",
+      "bulletFields": [
+        "REQ-4814"
+      ]
+    }
+  ],
+  "_fixture_note": "Réponse réelle de l'API Workday (argenx, argenx.wd3.myworkdayjobs.com/External_Careers, 2 premières offres sur 179). Requête POST du 2026-12-19. Pagination offset/limit (20/page max)."
+}

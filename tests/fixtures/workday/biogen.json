@@ -1,0 +1,26 @@
+{
+  "total": 233,
+  "jobPostings": [
+    {
+      "title": "Executive Director, Integrated Insights & Analytics, Neuropsychiatry & Geographic Atrophy",
+      "externalPath": "/job/Cambridge-MA/Executive-director--Integrated-Insights-and-Analytics_REQ24754",
+      "locationsText": "Cambridge, MA",
+      "postedOn": "Posted Yesterday",
+      "remoteType": "Hybrid",
+      "bulletFields": [
+        "REQ24754"
+      ]
+    },
+    {
+      "title": "Senior Director Marketing, Lupus",
+      "externalPath": "/job/Cambridge-MA/Senior-Director-Lupus-Marketing_REQ24751-1",
+      "locationsText": "Cambridge, MA",
+      "postedOn": "Posted Yesterday",
+      "remoteType": "Hybrid",
+      "bulletFields": [
+        "REQ24751"
+      ]
+    }
+  ],
+  "_fixture_note": "Réponse réelle de l'API Workday (Biogen, biibhr.wd3.myworkdayjobs.com/external, 2 premières offres sur 233). Requête POST du 2026-12-19. Pagination offset/limit (20/page max)."
+}

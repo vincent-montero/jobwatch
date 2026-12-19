@@ -1,9 +1,16 @@
 # Liste des entreprises suivies par jobwatch.
 #
-# ats   : le connecteur à utiliser (greenhouse, ashby, ...)
+# ats   : le connecteur à utiliser (greenhouse, ashby, lever, smartrecruiters,
+#         workable, workday)
 # token : identifiant propre à l'ATS
 #         - Greenhouse : le "board token" (ex. job-boards.greenhouse.io/<token>)
 #         - Ashby       : le nom du board (ex. jobs.ashbyhq.com/<token>)
+#         - Lever       : le slug (ex. jobs.lever.co/<token>)
+#         - SmartRecruiters : l'identifiant entreprise (ex. jobs.smartrecruiters.com/<token>)
+#         - Workable    : le slug du compte (ex. apply.workable.com/<token>)
+#         - Workday     : l'URL de base du site, ex.
+#                         https://sanofi.wd3.myworkdayjobs.com/SanofiCareers
+#                         (le connecteur en dérive host/tenant/site)
 # active: false pour mettre une entreprise en pause sans la supprimer.
 #
 # Tokens vérifiés réellement le 2026-12-19 (voir README).
@@ -73,4 +80,51 @@ companies:
     category: biotech
     ats: workable
     token: ascendis-pharma
+    active: true
+
+  # --- Workday (token = URL de base du site) ---
+  # Vérifiés le 2026-12-19 : Sanofi, Biogen, argenx, AstraZeneca.
+  # Takeda : instance en maintenance à la vérification. Ipsen, Pfizer :
+  # endpoints en 429 (rate limiting WAF) à la vérification — à retester.
+
+  - name: Sanofi
+    category: pharma
+    ats: workday
+    token: https://sanofi.wd3.myworkdayjobs.com/SanofiCareers
+    active: true
+
+  - name: Biogen
+    category: biotech
+    ats: workday
+    token: https://biibhr.wd3.myworkdayjobs.com/external
+    active: true
+
+  - name: argenx
+    category: biotech
+    ats: workday
+    token: https://argenx.wd3.myworkdayjobs.com/External_Careers
+    active: true
+
+  - name: AstraZeneca
+    category: pharma
+    ats: workday
+    token: https://astrazeneca.wd3.myworkdayjobs.com/Careers
+    active: true
+
+  - name: Takeda
+    category: pharma
+    ats: workday
+    token: https://takeda.wd3.myworkdayjobs.com/External
+    active: true
+
+  - name: Ipsen
+    category: pharma
+    ats: workday
+    token: https://ipsen.wd103.myworkdayjobs.com/Ipsen_Careers
+    active: true
+
+  - name: Pfizer
+    category: pharma
+    ats: workday
+    token: https://pfizer.wd1.myworkdayjobs.com/PfizerCareers
     active: true

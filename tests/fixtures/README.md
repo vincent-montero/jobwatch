@@ -40,3 +40,14 @@ Endpoint non documenté, rétro-ingénieré depuis le frontend. Pagination par c
   volontairement (test mono-page).
 - `ascendis-pharma-page2.json` : vraie page 2 obtenue avec le curseur de la page 1
   (1 offre, `nextPage` retiré pour terminer la pagination dans le test).
+
+## workday/ — API `POST {host}/wday/cxs/{tenant}/{site}/jobs`
+
+Endpoint non documenté (frontend myworkdayjobs.com). Pagination offset/limit
+(20/page max), `total` dans la réponse. Token companies.yaml = URL de base du site.
+- `sanofi.json` : board **suivi** Sanofi, 2 offres sur 1160 (startDate présent).
+- `biogen.json` : board **suivi** Biogen, 2 offres sur 233 (startDate absent).
+- `argenx.json` : board **suivi** argenx, 2 offres sur 179 (locationsText « 2 Locations »).
+- `astrazeneca.json` : board **suivi** AstraZeneca, 2 offres sur 1373.
+- Takeda (maintenance), Ipsen et Pfizer (429 WAF) : pas de fixture à la vérification
+  du 2026-12-19 ; endpoints à retester.
