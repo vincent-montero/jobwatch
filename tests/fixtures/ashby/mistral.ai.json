@@ -1,0 +1,146 @@
+{
+  "_fixture_note": "Extrait réel de l'API Ashby (board mistral.ai, 2 premières offres sur 294, descriptions tronquées). Requête du 2026-12-19.",
+  "jobs": [
+    {
+      "id": "22fee4f2-f6c9-4516-a0cd-92d6aeb21a52",
+      "title": "AI Deployment Strategist - USA",
+      "department": "Solutions",
+      "team": "Deployment Strategy",
+      "employmentType": "FullTime",
+      "location": "Palo Alto",
+      "secondaryLocations": [
+        {
+          "location": "New York",
+          "address": {
+            "postalAddress": {
+              "addressRegion": "New York",
+              "addressCountry": "United States",
+              "addressLocality": "New York"
+            }
+          }
+        },
+        {
+          "location": "San Francisco",
+          "address": {
+            "postalAddress": {
+              "addressRegion": "California",
+              "addressCountry": "United States",
+              "addressLocality": "San Francisco"
+            }
+          }
+        }
+      ],
+      "publishedAt": "2026-07-10T17:15:03.403+00:00",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Hybrid",
+      "address": {
+        "postalAddress": {
+          "addressRegion": "California",
+          "addressCountry": "United States",
+          "addressLocality": "Palo Alto"
+        }
+      },
+      "jobUrl": "https://jobs.ashbyhq.com/mistral.ai/22fee4f2-f6c9-4516-a0cd-92d6aeb21a52",
+      "applyUrl": "https://jobs.ashbyhq.com/mistral.ai/22fee4f2-f6c9-4516-a0cd-92d6aeb21a52/application",
+      "descriptionHtml": "<h2><strong>About Mistral</strong></h2><p style=\"min-height:1.5em\">Mistral provides full-stack AI solutions: from frontier models to developer tools, applications, and compute. We partner with enterprises tackling the hardest problems across high-stakes industries like finance, manufacturing, defens... [tronqué pour la fixture]",
+      "descriptionPlain": "ABOUT MISTRAL\n\nMistral provides full-stack AI solutions: from frontier models to developer tools, applications, and compute. We partner with enterprises tackling the hardest problems across high-stakes industries like finance, manufacturing, defense, healthcare, and the public sector, co-creating cu... [tronqué pour la fixture]"
+    },
+    {
+      "id": "647826f5-37f4-48b7-b5b8-5b7bee6d8e23",
+      "title": "Engineering Manager, Fleet Delivery",
+      "department": "Engineering & Infra",
+      "team": "Cloud",
+      "employmentType": "FullTime",
+      "location": "Paris",
+      "secondaryLocations": [
+        {
+          "location": "Zurich",
+          "address": {
+            "postalAddress": {
+              "addressCountry": "Switzerland"
+            }
+          }
+        },
+        {
+          "location": "Madrid",
+          "address": {
+            "postalAddress": {
+              "addressCountry": "Spain"
+            }
+          }
+        },
+        {
+          "location": "Amsterdam",
+          "address": {
+            "postalAddress": {
+              "addressCountry": "Netherlands",
+              "addressLocality": "Amsterdam"
+            }
+          }
+        },
+        {
+          "location": "Warsaw",
+          "address": {
+            "postalAddress": {
+              "addressCountry": "Poland",
+              "addressLocality": "Warsaw"
+            }
+          }
+        },
+        {
+          "location": "Linz",
+          "address": {
+            "postalAddress": {
+              "addressCountry": "Austria",
+              "addressLocality": "Linz"
+            }
+          }
+        },
+        {
+          "location": "Munich",
+          "address": {
+            "postalAddress": {
+              "addressRegion": "Bavaria",
+              "addressCountry": "Germany",
+              "addressLocality": "Munich"
+            }
+          }
+        },
+        {
+          "location": "London",
+          "address": {
+            "postalAddress": {
+              "addressCountry": "United Kingdom",
+              "addressLocality": "London"
+            }
+          }
+        },
+        {
+          "location": "Berlin",
+          "address": {
+            "postalAddress": {
+              "addressCountry": "Germany",
+              "addressLocality": "Berlin"
+            }
+          }
+        }
+      ],
+      "publishedAt": "2026-12-10T11:27:05.972+00:00",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Remote",
+      "address": {
+        "postalAddress": {
+          "addressRegion": "Ile-de-France",
+          "addressCountry": "France",
+          "addressLocality": "Paris"
+        }
+      },
+      "jobUrl": "https://jobs.ashbyhq.com/mistral.ai/647826f5-37f4-48b7-b5b8-5b7bee6d8e23",
+      "applyUrl": "https://jobs.ashbyhq.com/mistral.ai/647826f5-37f4-48b7-b5b8-5b7bee6d8e23/application",
+      "descriptionHtml": "<h2><strong>About Mistral</strong></h2><p style=\"min-height:1.5em\">Mistral provides full-stack AI solutions: from frontier models to developer tools, applications, and compute. We partner with enterprises tackling the hardest problems across high-stakes industries like finance, manufacturing, defens... [tronqué pour la fixture]",
+      "descriptionPlain": "ABOUT MISTRAL\n\nMistral provides full-stack AI solutions: from frontier models to developer tools, applications, and compute. We partner with enterprises tackling the hardest problems across high-stakes industries like finance, manufacturing, defense, healthcare, and the public sector, co-creating cu... [tronqué pour la fixture]"
+    }
+  ]
+}

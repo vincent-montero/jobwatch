@@ -52,7 +52,8 @@ src/jobwatch/
 └── connectors/
     ├── __init__.py      # registre FETCHERS : ats -> fonction de fetch
     ├── greenhouse.py    # API boards-api.greenhouse.io (US + UE)
-    └── ashby.py         # API api.ashbyhq.com/posting-api
+    ├── ashby.py         # API api.ashbyhq.com/posting-api
+    └── lever.py         # API api.lever.co/v0/postings (liste JSON nue)
 tests/
 ├── fixtures/            # réponses JSON réelles des API (extraits)
 ├── helpers.py           # chargement de fixtures + StubClient (tests sans réseau)
@@ -72,6 +73,8 @@ donc `import jobwatch` fonctionne partout sans manipulation de `PYTHONPATH`.
 | Kyowa Kirin (entité US) | Greenhouse | `kyowakirinusa90` | 19 |
 | Bioptimus | Greenhouse | `bioptimus8` | 2 |
 | Owkin | Ashby | `owkin` | 8 |
+| Mistral AI | Ashby | `mistral.ai` | 294 |
+| Aqemia | Lever | `aqemia.com` | 0 (board vide au 2026-12-19) |
 
 Notes de vérification :
 - L'hôte `boards-api.eu.greenhouse.io` **n'existe pas** : l'API Greenhouse unique
@@ -80,6 +83,9 @@ Notes de vérification :
   le scraping de la page de résultats : écarté du projet.
 - Kyowa Kirin Europe : site careers introuvable (redirection vers un domaine mort) ;
   l'entité US est suivie en attendant.
+- Phase 3 : Mistral utilise Ashby (pas Lever) ; le board Lever d'Aqemia (slug
+  `aqemia.com`, instance US) existe mais était vide à la vérification ; InstaDeep
+  (site WordPress à board JavaScript, pas d'API publique) est reporté en phase 7.
 
 ## Règles réseau (appliquées dans http_client.py)
 
@@ -98,7 +104,13 @@ Notes de vérification :
   `(company, external_id)`), cycle de vie `new`/`open`/`closed`, diff entre exécutions,
   export CSV. Une entreprise dont le fetch échoue n'est pas touchée (on ne déclare
   disparues que des offres qu'on a pu vérifier absentes).
-- **Phase 3** (prochaine) — Connecteur Lever (mistral, aqemia, instadeep).
+- **Phase 3** ✅ — Connecteur Lever (réponse = liste JSON nue, `createdAt` en
+  millisecondes, `workplaceType` remote/onsite/hybrid). Mistral ajouté via le
+  connecteur Ashby existant (294 offres). Aqemia configurée sur Lever (board vide :
+  cas réel géré). Fixtures Lever structurelles issues de boards réels non suivis
+  (palantir, runlaminar), étiquetées dans `tests/fixtures/README.md`.
+- **Phase 4** (prochaine) — Connecteurs SmartRecruiters (Sobi, Biogen) et Workable
+  (ascendis-pharma, huggingface) : endpoints publics à trouver et vérifier.
 
 ## Concepts appris
 
@@ -114,3 +126,8 @@ Notes de vérification :
   types SQLite (booléen en INTEGER, dates en texte ISO, listes en JSON),
   cycle de vie new/open/closed et diff entre runs, module `csv` (DictWriter),
   fixtures pytest (`tmp_path`), test d'intégration de toute la chaîne sur fixtures.
+- **Phase 3** : formats de réponse hétérogènes selon les ATS (dict vs liste nue),
+  timestamps Unix en millisecondes vs chaînes ISO, enum métier (workplaceType) et
+  choix de normalisation (hybrid -> None), fixtures structurelles étiquetées,
+  bug attrapé en conditions réelles (filtre `--company` en égalité exacte au lieu
+  de sous-chaîne, silence trompeur) corrigé avec test de non-régression.

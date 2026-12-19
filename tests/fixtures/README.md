@@ -1,0 +1,27 @@
+# Fixtures de test — provenance
+
+Toutes les fixtures sont des **réponses réelles d'API**, capturées le 2026-12-19,
+allégées pour rester lisibles (nombre d'offres limité, descriptions HTML tronquées
+ou retirées). Elles ne doivent jamais être éditées à la main pour « arranger » un test :
+si le parsing échoue sur une fixture réelle, c'est le connecteur qu'il faut corriger.
+
+## greenhouse/ — API `boards-api.greenhouse.io/v1/boards/{token}/jobs`
+
+Réponses réelles des entreprises suivies (format `{jobs: [...], meta: ...}`,
+clé `_fixture_note` ajoutée, ignorée par le connecteur) :
+- `anthropic.json`, `isomorphiclabs.json`, `ultragenyxpharmaceutical.json`,
+  `kyowakirinusa90.json`, `bioptimus8.json` : 2 premières offres chacune.
+
+## ashby/ — API `api.ashbyhq.com/posting-api/job-board/{token}`
+
+- `owkin.json` : 2 premières offres du board suivi `owkin`.
+- `mistral.ai.json` : 2 premières offres (sur 294) du board suivi `mistral.ai`.
+
+## lever/ — API `api.lever.co/v0/postings/{slug}?mode=json`
+
+Format réel : **liste JSON nue** (pas de pagination).
+- `aqemia.com.json` : réponse réelle du board **suivi** `aqemia.com` — liste **vide**,
+  le board n'avait aucune offre active au 2026-12-19. Cas réel « fetch qui renvoie [] ».
+- `palantir.json`, `runlaminar.json` : réponses réelles de boards **NON suivis**,
+  utilisées comme fixtures *structurelles* pour tester le parsing (2 offres chacune,
+  descriptions retirées). Ces entreprises ne sont pas dans companies.yaml.

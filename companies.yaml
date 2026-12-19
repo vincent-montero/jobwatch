@@ -44,3 +44,15 @@ companies:
     ats: ashby
     token: owkin
     active: true
+
+  - name: Mistral AI
+    category: tech
+    ats: ashby
+    token: mistral.ai
+    active: true
+
+  - name: Aqemia
+    category: biotech
+    ats: lever
+    token: aqemia.com
+    active: true

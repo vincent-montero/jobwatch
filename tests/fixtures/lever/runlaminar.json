@@ -1,0 +1,52 @@
+[
+  {
+    "categories": {
+      "commitment": "Full-Time",
+      "department": "Sales & Marketing",
+      "location": "Boston, MA",
+      "team": "Business Development",
+      "allLocations": [
+        "Boston, MA"
+      ]
+    },
+    "createdAt": 1797354349248,
+    "id": "c0f351c1-c4e5-4dc7-b787-bf30edc73c08",
+    "salaryRange": {
+      "min": 70000,
+      "max": 100000,
+      "currency": "USD",
+      "interval": "per-year-salary"
+    },
+    "text": "Business Development Representative",
+    "country": "US",
+    "workplaceType": "onsite",
+    "hostedUrl": "https://jobs.lever.co/runlaminar/c0f351c1-c4e5-4dc7-b787-bf30edc73c08",
+    "applyUrl": "https://jobs.lever.co/runlaminar/c0f351c1-c4e5-4dc7-b787-bf30edc73c08/apply"
+  },
+  {
+    "categories": {
+      "commitment": "Full-Time",
+      "department": "Sales & Marketing",
+      "location": "Boston, MA",
+      "team": "Business Development",
+      "allLocations": [
+        "Boston, MA"
+      ]
+    },
+    "createdAt": 1795022347858,
+    "id": "4af07f57-34ad-4beb-9093-47f32fa6d936",
+    "salaryRange": {
+      "currency": "USD",
+      "interval": "per-year-salary",
+      "min": 70000,
+      "max": 100000
+    },
+    "salaryDescription": "<div>This range includes OTE and a base salary between $50k and $70k.</div>\n<div>We’re also proud to offer equity in our fast-growing startup and one of the most comprehensive benefits packages among startups at our stage. Laminar pays 100% of the individual health insurance premium for HMO medical, vision, and dental, offers flexible PTO, a $90/month transportation benefit, a $65/month health and wellness benefit, FSA, 12 company-paid holidays, an employer-matching 401(k) (unheard of at this stage!), and Greentown Labs membership, among other valuable resources. (*subject to change)</div>",
+    "salaryDescriptionPlain": "This range includes OTE and a base salary between $50k and $70k.\nWe’re also proud to offer equity in our fast-growing startup and one of the most comprehensive benefits packages among startups at our stage. Laminar pays 100% of the individual health insurance premium for HMO medical, vision, and dental, offers flexible PTO, a $90/month transportation benefit, a $65/month health and wellness benefit, FSA, 12 company-paid holidays, an employer-matching 401(k) (unheard of at this stage!), and Greentown Labs membership, among other valuable resources. (*subject to change)\n",
+    "text": "Business Development Representative - Spanish Speaking",
+    "country": "US",
+    "workplaceType": "hybrid",
+    "hostedUrl": "https://jobs.lever.co/runlaminar/4af07f57-34ad-4beb-9093-47f32fa6d936",
+    "applyUrl": "https://jobs.lever.co/runlaminar/4af07f57-34ad-4beb-9093-47f32fa6d936/apply"
+  }
+]

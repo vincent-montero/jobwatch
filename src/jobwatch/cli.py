@@ -59,14 +59,23 @@ def _list_companies() -> None:
         print(f"{company.name} ({company.ats}, token={company.token}) [{status}]")
 
 
+def select_companies(companies: list[Company], company_filter: str | None) -> list[Company]:
+    """Filtre les entreprises par nom ou token (correspondance de sous-chaîne)."""
+    if not company_filter:
+        return companies
+    needle = company_filter.lower()
+    return [
+        c for c in companies if needle in c.name.lower() or needle in c.token.lower()
+    ]
+
+
 def _fetch(company_filter: str | None = None) -> None:
-    companies = [c for c in load_companies() if c.active]
-    if company_filter:
-        companies = [
-            c
-            for c in companies
-            if company_filter.lower() in (c.name.lower(), c.token.lower())
-        ]
+    companies = select_companies(
+        [c for c in load_companies() if c.active], company_filter
+    )
+    if not companies:
+        print(f"Aucune entreprise active ne correspond à '{company_filter}'.")
+        return
     with HttpClient() as client, Storage() as storage:
         run_id = storage.start_run()
         for company in companies:
