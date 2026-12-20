@@ -13,7 +13,7 @@ import argparse
 
 from jobwatch.config import Company, load_companies
 from jobwatch.connectors import FETCHERS
-from jobwatch.http_client import HttpClient
+from jobwatch.http_client import CurlCffiClient, HttpClient
 from jobwatch.report import export_csv, generate_report
 from jobwatch.storage import Storage
 
@@ -38,6 +38,13 @@ def main() -> None:
         default=1.0,
         help="Intervalle minimum entre requêtes par hôte, en secondes "
         "(défaut : 1.0 ; augmenter pour les hôtes Workday derrière WAF, ex. 5.0).",
+    )
+    fetch_parser.add_argument(
+        "--client",
+        choices=["auto", "httpx", "curl-cffi"],
+        default="auto",
+        help="Client HTTP : auto (curl-cffi si Workday détecté, sinon httpx), "
+        "httpx (défaut historique), curl-cffi (contourne le fingerprinting WAF).",
     )
 
     export_parser = subparsers.add_parser(
@@ -81,7 +88,11 @@ def main() -> None:
     if args.command == "list-companies":
         _list_companies()
     elif args.command == "fetch":
-        _fetch(company_filter=args.company, min_interval=args.min_interval)
+        _fetch(
+            company_filter=args.company,
+            min_interval=args.min_interval,
+            client_type=args.client,
+        )
     elif args.command == "export-csv":
         _export_csv(output=args.output, status=args.status)
     elif args.command == "report":
@@ -106,14 +117,31 @@ def select_companies(companies: list[Company], company_filter: str | None) -> li
     ]
 
 
-def _fetch(company_filter: str | None = None, min_interval: float = 1.0) -> None:
+def _fetch(
+    company_filter: str | None = None,
+    min_interval: float = 1.0,
+    client_type: str = "auto",
+) -> None:
     companies = select_companies(
         [c for c in load_companies() if c.active], company_filter
     )
     if not companies:
         print(f"Aucune entreprise active ne correspond à '{company_filter}'.")
         return
-    with HttpClient(min_interval=min_interval) as client, Storage() as storage:
+
+    # Choix du client HTTP :
+    # - "httpx"     : client historique (httpx)
+    # - "curl-cffi" : client libcurl (contourne le fingerprinting TLS WAF)
+    # - "auto"      : curl-cffi si une entreprise Workday est présente, sinon httpx
+    if client_type == "auto":
+        has_workday = any(c.ats == "workday" for c in companies)
+        client_type = "curl-cffi" if has_workday else "httpx"
+
+    client_class = CurlCffiClient if client_type == "curl-cffi" else HttpClient
+    if client_type == "curl-cffi":
+        print("Client HTTP : curl-cffi (fingerprint TLS navigateur)")
+
+    with client_class(min_interval=min_interval) as client, Storage() as storage:
         run_id = storage.start_run()
         for company in companies:
             _fetch_company(company, client, storage, run_id)
@@ -121,7 +149,10 @@ def _fetch(company_filter: str | None = None, min_interval: float = 1.0) -> None
 
 
 def _fetch_company(
-    company: Company, client: HttpClient, storage: Storage, run_id: int
+    company: Company,
+    client: HttpClient | CurlCffiClient,
+    storage: Storage,
+    run_id: int,
 ) -> None:
     """Collecte une entreprise et enregistre le résultat.
 

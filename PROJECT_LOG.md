@@ -1,7 +1,7 @@
 # jobwatch — Journal de projet & passation de session
 
 > Document de reprise : lire ce fichier en premier dans une nouvelle session.
-> Dernière mise à jour : 2026-12-20 (session UI + connecteur SuccessFactors + expansion pharma).
+> Dernière mise à jour : 2026-12-20 (session UI + SuccessFactors + curl_cffi Workday + calibrage filtres).
 
 ## 1. Le projet en une page
 
@@ -46,7 +46,9 @@ pas seulement un outil qui marche.
   (`pyproject.toml`, `uv.lock`, `.venv`, layout `src/` + install éditable).
 - **ruff** (lint E,F,I,UP + format, line-length 100), **pytest**.
 - Dépendances runtime : **httpx**, **pydantic**, **PyYAML**, **Jinja2**,
-  **fastapi** + **uvicorn** (serveur web local, ajoutés le 2026-12-20).
+  **fastapi** + **uvicorn** (serveur web local, ajoutés le 2026-12-20),
+  **curl-cffi** (client HTTP libcurl pour contourner le fingerprinting TLS
+  du WAF Workday, ajouté le 2026-12-20).
   **sqlite3** (stdlib) pour le stockage.
 - Pas de navigateur headless. Dépôt Git **local uniquement** pour l'instant
   (dépôt GitHub PRIVÉ à créer avant la phase 8).
@@ -60,6 +62,7 @@ uv run jobwatch list-companies   # entreprises configurées
 uv run jobwatch fetch            # collecte toutes les entreprises actives + diff
 uv run jobwatch fetch --company sanofi   # une entreprise (nom ou token, sous-chaîne)
 uv run jobwatch fetch --company X --min-interval 15.0  # pacing lent (WAF Workday)
+uv run jobwatch fetch --company X --client curl-cffi    # force client libcurl (WAF)
 uv run jobwatch export-csv [--status new] [--output jobs.csv]
 uv run jobwatch report [--output report.html] [--all]   # rapport HTML filtré
 uv run jobwatch serve [--port 8000] [--reload]          # interface web locale
@@ -87,8 +90,9 @@ Historique Git (du plus ancien au plus récent) : `2be96d3` P0, `1322610` 1.2,
 `dd248a4` 1.3, `1a1956e` 1.4, `fbc0dbc` 2.1, `99f924e` 2.2, `187d134` P3,
 `9eb1632` P4, `496f9e5`+`8e87cb3` 5.1, `09ac686` 5.2, `f0d3aee` P6,
 `932f0f0` docs.
-État au 2026-12-20 : **97 tests verts, ruff clean**, **~2520 offres** en base locale
-(dont **~896 pharma**, **~593 biotech**, **~1034 tech**), **28 entreprises** configurées.
+État au 2026-12-20 : **97 tests verts, ruff clean**, **~5820 offres** en base locale
+(dont **~4192 pharma**, **~593 biotech**, **~1034 tech**), **28 entreprises** configurées,
+**57 offres** sélectionnées par les filtres.
 
 ## 4. Structure du projet
 
@@ -172,6 +176,14 @@ tests/
     interdit par robots.txt → non utilisé.
 13. **Flag `--min-interval` sur `fetch`** : permet de ralentir le pacing pour
     les hôtes derrière WAF (ex. `--min-interval 15.0` pour Workday).
+14. **curl_cffi pour Workday** (ajouté le 2026-12-20, validé utilisateur) :
+    le WAF Cloudflare de Workday bloque le fingerprint TLS de Python/httpx.
+    `CurlCffiClient` utilise libcurl avec `impersonate="chrome"` pour présenter
+    un fingerprint TLS navigateur. Flag `--client auto|httpx|curl-cffi` sur
+    `fetch` ; en mode `auto`, curl-cffi est utilisé si une entreprise Workday
+    est dans la liste. Décision éthique documentée : l'API est publique, le
+    robots.txt autorise les chemins, pas d'auth/captcha contourné — mais on
+    imite un navigateur pour passer le WAF anti-bot.
 
 ## 6. Entreprises suivies (28) et statut de vérification
 
@@ -188,13 +200,13 @@ tests/
 | Sobi | smartrecruiters | `Sobi` | 84 | voir arbitrage robots.txt §8 |
 | Hugging Face | workable | `huggingface` | 5 | |
 | Ascendis Pharma | workable | `ascendis-pharma` | 70 | |
-| Sanofi | workday | `https://sanofi.wd3.myworkdayjobs.com/SanofiCareers` | 0 | WAF 429 bloque le fetch, à retester |
-| Biogen | workday | `https://biibhr.wd3.myworkdayjobs.com/external` | 233 | ✅ fetch réel 2026-12-20 (pacing 15s) |
-| argenx | workday | `https://argenx.wd3.myworkdayjobs.com/External_Careers` | 179 | URLs corrigées en base (bug §7.7) |
-| AstraZeneca | workday | `https://astrazeneca.wd3.myworkdayjobs.com/Careers` | 0 | WAF 429 bloque le fetch, à retester |
-| Takeda | workday | `https://takeda.wd3.myworkdayjobs.com/External` | 0 | 422/429, instance en maintenance |
-| Ipsen | workday | `https://ipsen.wd103.myworkdayjobs.com/Ipsen_Careers` | 0 | 429 WAF, à retester |
-| Pfizer | workday | `https://pfizer.wd1.myworkdayjobs.com/PfizerCareers` | 0 | 429 WAF, à retester |
+| Sanofi | workday | `https://sanofi.wd3.myworkdayjobs.com/SanofiCareers` | 1147 | ✅ fetch 2026-12-20 via curl_cffi |
+| Biogen | workday | `https://biibhr.wd3.myworkdayjobs.com/external` | 233 | ✅ fetch réel 2026-12-20 |
+| argenx | workday | `https://argenx.wd3.myworkdayjobs.com/External_Careers` | 179 | URLs corrigées (bug §7.7) |
+| AstraZeneca | workday | `https://astrazeneca.wd3.myworkdayjobs.com/Careers` | 1385 | ✅ fetch 2026-12-20 via curl_cffi |
+| Takeda | workday | `https://takeda.wd3.myworkdayjobs.com/External` | 0 | 422 (problème tenant/site, pas WAF) |
+| Ipsen | workday | `https://ipsen.wd103.myworkdayjobs.com/Ipsen_Careers` | 233 | ✅ fetch 2026-12-20 via curl_cffi |
+| Pfizer | workday | `https://pfizer.wd1.myworkdayjobs.com/PfizerCareers` | 531 | ✅ fetch 2026-12-20 via curl_cffi |
 | Servier | successfactors | `jobs.servier.com` | 150 | ✅ layout tuiles, 30/page |
 | Chiesi | successfactors | `careers.chiesi.com` | 133 | ✅ layout tableau, 25/page |
 | Recordati | successfactors | `careers.recordati.com` | 60 | ✅ layout tuiles, 20/page |
@@ -258,6 +270,15 @@ sous-domaine, site = segment après la locale (ignorée), endpoint =
    pour le layout tableau, `total` vaut None et la condition de terminaison
    ne se déclenchait jamais. Corrigé : arrêt sur page partielle (< précédent),
    détection de pages dupliquées (même premier external_id), garde-fou offset > 10000.
+9. **WAF Workday = fingerprinting TLS, pas rate limiting** (résolu le 2026-12-20) :
+   le blocage 429 de Cloudflare sur Workday n'est PAS dû au volume de requêtes
+   mais au **fingerprint TLS** du client HTTP Python (httpx). Documenté par
+   d'autres projets open-source (job-hunting-copilot#139, Job_Application_Bot#313) :
+   Node.js fetch est bloqué, curl passe avec les mêmes headers. Solution :
+   **curl_cffi** (bibliothèque Python utilisant libcurl) avec `impersonate="chrome"`.
+   Intégré via `CurlCffiClient` dans `http_client.py` + flag `--client` sur `fetch`.
+   Résultat : Sanofi (1147), AstraZeneca (1385), Ipsen (233), Pfizer (531)
+   récupérées avec pacing 2s (au lieu de 15s+ et échecs 429).
 
 ## 8. Arbitrages robots.txt / CGU (documentés)
 
@@ -302,17 +323,17 @@ sous-domaine, site = segment après la locale (ignorée), endpoint =
   conservé tel quel ; le détail n'existe que sur la page de l'offre.
 - **remote=None chez Greenhouse** sans metadata (ex. Bioptimus « Paris / Remote
   EU » dans location.name non exploité) — heuristique à affiner si besoin.
-- **Takeda / Ipsen / Pfizer / Sanofi / AstraZeneca** : WAF Workday bloque le
-  fetch (429). À retester avec `--min-interval 15.0` ou plus, après cooldown.
+- **Takeda** : erreur 422 (pas un problème WAF) — le tenant/site dans le token
+  est peut-être incorrect. À investiguer : vérifier l'URL careers réelle de Takeda.
 - **SuccessFactors Eisai** : locations vides dans le parsing (structure HTML
   légèrement différente des autres tenants). À affiner si besoin.
 - **SuccessFactors Boehringer** : 325 offres capturées sur 620 annoncées
   (aria-rowcount). Pagination partielle — à investiguer.
 - **SuccessFactors** : pas de département ni remote dans le listing HTML.
   Les locations sont au format « Ville, CC, postal » (ex. « GIF-SUR-YVETTE, FR, 91190 »).
-- **Essai à blanc filtres** au 2026-12-19 : 18 offres sélectionnées sur 1253
-  (avant l'ajout Workday), toutes on-target. **À refaire** avec les ~2520 offres
-  actuelles (beaucoup de nouvelles entreprises pharma/biotech).
+- **Essai à blanc filtres** au 2026-12-20 : 57 offres sélectionnées sur 5819,
+  toutes on-target (dont 4 offres Ipsen à Paris : VP Global Asset Lead,
+  Medical Lead Oncologie, Regulatory Data Management, stage CMC Regulatory).
 
 ## 10. Prochaines étapes concrètes
 
@@ -322,12 +343,9 @@ sous-domaine, site = segment après la locale (ignorée), endpoint =
   toujours aux critères. Ajouter les lieux français réels dans `europe_patterns`
   (ex. « Lingolsheim », « Verna », « Gif-sur-Yvette », « Suresnes », « Biberach »).
 
-### Workday (à retester après cooldown WAF)
-- `uv run jobwatch fetch --company sanofi --min-interval 15.0` (~1147 offres)
-- `uv run jobwatch fetch --company astrazeneca --min-interval 15.0` (~1385 offres)
-- `uv run jobwatch fetch --company ipsen --min-interval 15.0`
-- `uv run jobwatch fetch --company pfizer --min-interval 15.0`
-- Takeda : instance en maintenance, à retester plus tard.
+### Workday (résolu via curl_cffi le 2026-12-20)
+- Sanofi (1147), AstraZeneca (1385), Ipsen (233), Pfizer (531) : ✅ récupérées.
+- Takeda : erreur 422, investigate le token (tenant/site peut-être incorrect).
 
 ### Phase 8 — automatisation
 1. Créer le dépôt GitHub **PRIVÉ** sur le compte personnel de l'utilisateur
