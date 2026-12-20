@@ -245,6 +245,37 @@ companies:
     active: true
     # 8 offres vérifiées le 2026-12-20
 
+  # --- Derniers ajouts 2026-12-20 (soir) ---
+
+  - name: Johnson & Johnson
+    category: pharma
+    ats: workday
+    token: https://jj.wd5.myworkdayjobs.com/JJ
+    active: true
+    # 1583 offres vérifiées le 2026-12-20
+    # Inclut Janssen (Innovative Medicine), headquartered Beerse, Belgium
+
+  - name: Abbott
+    category: medtech
+    ats: workday
+    token: https://abbott.wd5.myworkdayjobs.com/abbottcareers
+    active: true
+    # 2000+ offres vérifiées le 2026-12-20 (cap Workday à 2000)
+
+  - name: Ferring Pharmaceuticals
+    category: pharma
+    ats: workday
+    token: https://ferring.wd3.myworkdayjobs.com/Ferring
+    active: true
+    # 91 offres vérifiées le 2026-12-20
+
+  - name: Mallinckrodt
+    category: pharma
+    ats: workday
+    token: https://mallinckrodt.wd5.myworkdayjobs.com/MallinckrodtCareers
+    active: false
+    # URL à corriger (404 au 2026-12-20) — site name probablement différent
+
   # ============================================================
   # BIOTECH — Workday (NOUVEAU 2026-12-20, vérifiés via curl_cffi)
   # ============================================================
@@ -543,13 +574,6 @@ companies:
     # URL careers à déterminer
 
   - name: Lundbeck
-    category: pharma
-    ats: unknown
-    token: ""
-    active: false
-    # URL careers à déterminer
-
-  - name: Ferring
     category: pharma
     ats: unknown
     token: ""

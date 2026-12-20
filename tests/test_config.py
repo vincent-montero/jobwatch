@@ -12,7 +12,7 @@ from jobwatch.config import Company, load_companies
 def test_load_real_companies_file() -> None:
     companies = load_companies()
     # Penser à mettre à jour ce test quand companies.yaml change.
-    assert len(companies) == 106
+    assert len(companies) == 109
     # Certaines entreprises sont documentées mais inactives (connecteur non implémenté).
     assert any(c.active for c in companies)
     assert any(not c.active for c in companies)
