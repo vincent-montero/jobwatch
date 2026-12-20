@@ -5,7 +5,8 @@ Commandes :
 - fetch          : collecte les offres des entreprises actives, les enregistre
                    en base et affiche le diff (nouvelles / disparues) ;
 - export-csv     : exporte les offres de la base vers un fichier CSV ;
-- report         : génère le rapport HTML (filtré selon filters.yaml).
+- report         : génère le rapport HTML (filtré selon filters.yaml) ;
+- serve          : lance le serveur web local (interface de visualisation).
 """
 
 import argparse
@@ -30,6 +31,13 @@ def main() -> None:
     )
     fetch_parser.add_argument(
         "--company", help="Ne collecter que cette entreprise (nom ou token)."
+    )
+    fetch_parser.add_argument(
+        "--min-interval",
+        type=float,
+        default=1.0,
+        help="Intervalle minimum entre requêtes par hôte, en secondes "
+        "(défaut : 1.0 ; augmenter pour les hôtes Workday derrière WAF, ex. 5.0).",
     )
 
     export_parser = subparsers.add_parser(
@@ -56,16 +64,30 @@ def main() -> None:
         help="Inclure toutes les offres de la base, sans appliquer les filtres.",
     )
 
+    serve_parser = subparsers.add_parser(
+        "serve", help="Lance le serveur web local (interface de visualisation)."
+    )
+    serve_parser.add_argument(
+        "--port", type=int, default=8000, help="Port d'écoute (défaut : 8000)."
+    )
+    serve_parser.add_argument(
+        "--reload",
+        action="store_true",
+        help="Recharge automatiquement le serveur à chaque modification du code.",
+    )
+
     args = parser.parse_args()
 
     if args.command == "list-companies":
         _list_companies()
     elif args.command == "fetch":
-        _fetch(company_filter=args.company)
+        _fetch(company_filter=args.company, min_interval=args.min_interval)
     elif args.command == "export-csv":
         _export_csv(output=args.output, status=args.status)
     elif args.command == "report":
         _report(output=args.output, include_all=args.all)
+    elif args.command == "serve":
+        _serve(port=args.port, reload=args.reload)
 
 
 def _list_companies() -> None:
@@ -84,14 +106,14 @@ def select_companies(companies: list[Company], company_filter: str | None) -> li
     ]
 
 
-def _fetch(company_filter: str | None = None) -> None:
+def _fetch(company_filter: str | None = None, min_interval: float = 1.0) -> None:
     companies = select_companies(
         [c for c in load_companies() if c.active], company_filter
     )
     if not companies:
         print(f"Aucune entreprise active ne correspond à '{company_filter}'.")
         return
-    with HttpClient() as client, Storage() as storage:
+    with HttpClient(min_interval=min_interval) as client, Storage() as storage:
         run_id = storage.start_run()
         for company in companies:
             _fetch_company(company, client, storage, run_id)
@@ -133,6 +155,21 @@ def _export_csv(output: str, status: str | None) -> None:
 def _report(output: str, include_all: bool) -> None:
     path = generate_report(output, include_all=include_all)
     print(f"Rapport généré : {path}")
+
+
+def _serve(port: int, reload: bool) -> None:
+    """Lance le serveur web local avec uvicorn."""
+    import uvicorn
+
+    print(f"\njobwatch — interface web sur http://localhost:{port}")
+    print("Appuie sur Ctrl+C pour arrêter.\n")
+    uvicorn.run(
+        "jobwatch.server:app",
+        host="127.0.0.1",
+        port=port,
+        reload=reload,
+        log_level="info",
+    )
 
 
 if __name__ == "__main__":

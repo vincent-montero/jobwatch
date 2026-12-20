@@ -83,7 +83,12 @@ def test_fetch_jobs_sanofi() -> None:
     assert job.external_id == "R2883328"  # bulletFields[0]
     assert job.title == "Head of Site HSSE"
     assert job.locations == ["Verna"]
-    assert job.url == "https://sanofi.wd3.myworkdayjobs.com/job/Verna/Head-of-Site-HSSE_R2883328"
+    # L'URL publique inclut le segment site (bug corrigé le 2026-12-20 :
+    # externalPath ne le contient pas, il faut l'ajouter explicitement).
+    assert job.url == (
+        "https://sanofi.wd3.myworkdayjobs.com/SanofiCareers"
+        "/job/Verna/Head-of-Site-HSSE_R2883328"
+    )
     assert job.department is None  # non fourni par l'endpoint liste
     assert job.remote is None
     assert job.posted_at == datetime(2026, 12, 19, tzinfo=UTC)  # startDate
@@ -108,6 +113,28 @@ def test_locations_text_quirk_kept_as_is() -> None:
     jobs = fetch_jobs(ARGENX, client)
 
     assert jobs[0].locations == ["2 Locations"]
+
+
+def test_url_includes_site_segment() -> None:
+    """Régression (bug 2026-12-20) : externalPath ne contient PAS le segment site.
+
+    L'URL publique Workday est https://{host}/{site}/job/... et non
+    https://{host}/job/... — sans {site}, tous les liens retournaient 404.
+    On vérifie sur les 4 tenants de fixtures que le site est bien présent.
+    """
+    cases = [
+        (SANOFI, "sanofi.json", "SanofiCareers"),
+        (BIOGEN, "biogen.json", "external"),
+        (ARGENX, "argenx.json", "External_Careers"),
+    ]
+    for company, fixture_name, expected_site in cases:
+        fixture = load_fixture("workday", fixture_name)
+        client = SequenceStubClient([fixture])
+        jobs = fetch_jobs(company, client)
+        for job in jobs:
+            assert f"/{expected_site}/job/" in job.url, (
+                f"{company.name}: URL sans segment site : {job.url}"
+            )
 
 
 def test_pagination_continues_despite_total_zero() -> None:

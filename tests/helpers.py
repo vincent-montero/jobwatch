@@ -17,6 +17,15 @@ def load_fixture(*parts: str) -> Any:
         return json.load(f)
 
 
+def load_fixture_text(*parts: str) -> str:
+    """Charge une fixture texte (HTML).
+
+    Ex. load_fixture_text("successfactors", "servier_page1.html").
+    """
+    with open(FIXTURES_DIR.joinpath(*parts), encoding="utf-8") as f:
+        return f.read()
+
+
 class StubResponse:
     """Simule httpx.Response pour les tests de connecteurs (sans réseau)."""
 
@@ -25,6 +34,16 @@ class StubResponse:
 
     def json(self) -> Any:
         return self._payload
+
+
+class StubTextResponse:
+    """Simule httpx.Response pour du contenu texte (HTML)."""
+
+    def __init__(self, text: str) -> None:
+        self.text = text
+
+    def json(self) -> Any:
+        raise NotImplementedError("StubTextResponse ne supporte pas .json()")
 
 
 class StubClient:
@@ -49,6 +68,18 @@ class StubClient:
         return StubResponse(self._payload)
 
 
+class StubTextClient:
+    """Simule HttpClient pour du contenu texte (HTML) : get renvoie .text."""
+
+    def __init__(self, text: str) -> None:
+        self._text = text
+        self.requested_urls: list[str] = []
+
+    def get(self, url: str) -> StubTextResponse:
+        self.requested_urls.append(url)
+        return StubTextResponse(self._text)
+
+
 class SequenceStubClient:
     """Simule HttpClient avec une SUITE de réponses (pour tester la pagination).
 
@@ -69,3 +100,15 @@ class SequenceStubClient:
         self.requested_urls.append(url)
         self.requested_bodies.append(json)
         return StubResponse(self._payloads.pop(0))
+
+
+class SequenceStubTextClient:
+    """Simule HttpClient avec une suite de réponses texte (HTML) pour la pagination."""
+
+    def __init__(self, texts: list[str]) -> None:
+        self._texts = list(texts)
+        self.requested_urls: list[str] = []
+
+    def get(self, url: str) -> StubTextResponse:
+        self.requested_urls.append(url)
+        return StubTextResponse(self._texts.pop(0))

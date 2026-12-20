@@ -12,7 +12,7 @@ from jobwatch.config import Company, load_companies
 def test_load_real_companies_file() -> None:
     companies = load_companies()
     # Penser à mettre à jour ce test quand companies.yaml change.
-    assert len(companies) == 18
+    assert len(companies) == 28
     assert all(c.active for c in companies)
     # Tous les ATS déclarés doivent avoir un connecteur.
     assert {c.ats for c in companies} <= {
@@ -20,6 +20,7 @@ def test_load_real_companies_file() -> None:
         "ashby",
         "lever",
         "smartrecruiters",
+        "successfactors",
         "workable",
         "workday",
     }

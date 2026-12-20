@@ -4,14 +4,15 @@ Veille centralisée des offres d'emploi pharma / biotech / tech santé.
 Projet personnel à visée pédagogique : centraliser les offres publiées sur les
 pages Careers d'une liste d'entreprises (via les API publiques de leurs ATS),
 les normaliser, les dédupliquer, les filtrer et produire une vue centralisée
-(CSV + rapport HTML statique local).
+(CSV + rapport HTML statique local + interface web interactive).
 
 ## Stack
 
 - Python ≥ 3.12, projet géré avec [uv](https://docs.astral.sh/uv/)
 - ruff (lint + format), pytest (tests)
 - httpx (client HTTP), pydantic (modèles validés), PyYAML (configuration)
-- À venir : sqlite3 (stdlib, état et déduplication), Jinja2 (rapport HTML)
+- sqlite3 (stdlib, état et déduplication), Jinja2 (rapport HTML)
+- FastAPI + uvicorn (interface web locale, ajoutée le 2026-12-20)
 
 ## Installation
 
@@ -25,10 +26,13 @@ uv sync            # crée .venv, installe Python 3.12 si besoin + les dépendan
 uv run jobwatch list-companies   # entreprises configurées
 uv run jobwatch fetch            # collecte + enregistrement en base + diff affiché
 uv run jobwatch fetch --company owkin   # une seule entreprise (nom ou token)
+uv run jobwatch fetch --company X --min-interval 15.0  # pacing lent (WAF)
 uv run jobwatch export-csv       # exporte la base vers jobs.csv
 uv run jobwatch export-csv --status new --output nouvelles.csv  # filtré par status
 uv run jobwatch report           # génère report.html (filtré selon filters.yaml)
 uv run jobwatch report --all     # sans filtre, toutes les offres de la base
+uv run jobwatch serve            # interface web sur http://localhost:8000
+uv run jobwatch serve --port 3000 --reload  # port custom + auto-reload
 ```
 
 ## Tests et qualité
@@ -42,30 +46,36 @@ uv run ruff format # formater le code
 ## Structure
 
 ```
-companies.yaml           # entreprises suivies (nom, catégorie, ats, token, actif)
+companies.yaml           # 28 entreprises suivies (nom, catégorie, ats, token, actif)
 filters.yaml             # filtres appliqués À LA LECTURE (mots-clés, localisation)
 src/jobwatch/
 ├── __init__.py
-├── cli.py               # commandes list-companies / fetch / export-csv / report
+├── cli.py               # commandes list-companies / fetch / export-csv / report / serve
 ├── config.py            # chargement et validation de companies.yaml (pydantic)
 ├── models.py            # modèle Job normalisé (pydantic)
 ├── http_client.py       # client HTTP partagé : User-Agent, timeouts, retries, rate limiting
 ├── storage.py           # SQLite : runs, jobs, cycle de vie new/open/closed, diff
 ├── filters.py           # filtres mots-clés + localisation (filters.yaml)
 ├── report.py            # export CSV + rapport HTML (Jinja2)
+├── server.py            # FastAPI : API JSON + sert la page HTML
 └── connectors/
     ├── __init__.py      # registre FETCHERS : ats -> fonction de fetch
     ├── greenhouse.py    # API boards-api.greenhouse.io (US + UE)
     ├── ashby.py         # API api.ashbyhq.com/posting-api
     ├── lever.py         # API api.lever.co/v0/postings (liste JSON nue)
     ├── smartrecruiters.py # API api.smartrecruiters.com/v1 (pagination offset)
+    ├── successfactors.py # GET /search/?startRow=N, parsing HTML (2 layouts)
     ├── workable.py      # POST apply.workable.com/api/v3 (pagination par curseur)
     └── workday.py       # POST {host}/wday/cxs/{tenant}/{site}/jobs (20/page)
 templates/
-└── report.html.j2       # template Jinja2 du rapport HTML
+├── report.html.j2       # template Jinja2 du rapport HTML statique
+└── index.html           # SPA vanilla JS : interface web interactive
 tests/
-├── fixtures/            # réponses JSON réelles des API (extraits)
+├── fixtures/            # réponses JSON/HTML réelles des API (extraits)
+│   └── successfactors/  # pages HTML réelles (10 tenants)
 ├── helpers.py           # chargement de fixtures + StubClient (tests sans réseau)
+├── test_server.py       # tests API FastAPI
+├── test_successfactors.py # tests connecteur SuccessFactors
 ├── test_*.py
 ```
 

@@ -1,7 +1,7 @@
 # jobwatch — Journal de projet & passation de session
 
 > Document de reprise : lire ce fichier en premier dans une nouvelle session.
-> Dernière mise à jour : 2026-12-19 (fin de phase 6).
+> Dernière mise à jour : 2026-12-20 (session UI + connecteur SuccessFactors + expansion pharma).
 
 ## 1. Le projet en une page
 
@@ -45,7 +45,8 @@ pas seulement un outil qui marche.
 - Python ≥ 3.12 (uv gère le Python 3.12 lui-même), projet géré par **uv**
   (`pyproject.toml`, `uv.lock`, `.venv`, layout `src/` + install éditable).
 - **ruff** (lint E,F,I,UP + format, line-length 100), **pytest**.
-- Dépendances runtime : **httpx**, **pydantic**, **PyYAML**, **Jinja2**.
+- Dépendances runtime : **httpx**, **pydantic**, **PyYAML**, **Jinja2**,
+  **fastapi** + **uvicorn** (serveur web local, ajoutés le 2026-12-20).
   **sqlite3** (stdlib) pour le stockage.
 - Pas de navigateur headless. Dépôt Git **local uniquement** pour l'instant
   (dépôt GitHub PRIVÉ à créer avant la phase 8).
@@ -58,8 +59,10 @@ uv run ruff check                # lint
 uv run jobwatch list-companies   # entreprises configurées
 uv run jobwatch fetch            # collecte toutes les entreprises actives + diff
 uv run jobwatch fetch --company sanofi   # une entreprise (nom ou token, sous-chaîne)
+uv run jobwatch fetch --company X --min-interval 15.0  # pacing lent (WAF Workday)
 uv run jobwatch export-csv [--status new] [--output jobs.csv]
 uv run jobwatch report [--output report.html] [--all]   # rapport HTML filtré
+uv run jobwatch serve [--port 8000] [--reload]          # interface web locale
 ```
 
 Fichiers locaux ignorés par Git : `jobwatch.db` (base SQLite), `jobs.csv`,
@@ -76,43 +79,57 @@ Fichiers locaux ignorés par Git : `jobwatch.db` (base SQLite), `jobs.csv`,
 | 4 | Connecteurs SmartRecruiters (Sobi) et Workable (Hugging Face, Ascendis) | ✅ |
 | 5 | Filtres à la lecture (filters.yaml) + rapport HTML Jinja2 | ✅ |
 | 6 | Connecteur Workday (7 entreprises) | ✅ |
-| 7 | Sources moins structurées (InstaDeep, RSS Astellas, SuccessFactors, HTML) | ⬜ prochaine |
+| 6.5 | Interface web FastAPI (serveur local, filtres interactifs) | ✅ 2026-12-20 |
+| 7 | Connecteur SuccessFactors (14 entreprises pharma/biotech) + expansion collecte | ✅ 2026-12-20 |
 | 8 | GitHub Actions cron hebdo + notification | ⬜ |
 
 Historique Git (du plus ancien au plus récent) : `2be96d3` P0, `1322610` 1.2,
 `dd248a4` 1.3, `1a1956e` 1.4, `fbc0dbc` 2.1, `99f924e` 2.2, `187d134` P3,
-`9eb1632` P4, `496f9e5`+`8e87cb3` 5.1, `09ac686` 5.2, `f0d3aee` P6.
-État au 2026-12-19 : **72 tests verts, ruff clean**, ~1430 offres en base locale.
+`9eb1632` P4, `496f9e5`+`8e87cb3` 5.1, `09ac686` 5.2, `f0d3aee` P6,
+`932f0f0` docs.
+État au 2026-12-20 : **97 tests verts, ruff clean**, **~2520 offres** en base locale
+(dont **~896 pharma**, **~593 biotech**, **~1034 tech**), **28 entreprises** configurées.
 
 ## 4. Structure du projet
 
 ```
-companies.yaml          # 18 entreprises : name, category, ats, token, active
+companies.yaml          # 28 entreprises : name, category, ats, token, active
 filters.yaml            # filtres À LA LECTURE : mots-clés + localisation
 pyproject.toml          # métadonnées, deps, config ruff/pytest, script `jobwatch`
 src/jobwatch/
-├── cli.py              # argparse : list-companies, fetch, export-csv, report
+├── cli.py              # argparse : list-companies, fetch, export-csv, report, serve
 ├── config.py           # Company (pydantic) + load_companies(companies.yaml)
 ├── models.py           # Job (pydantic) + JobStatus = Literal[new, open, closed]
 ├── http_client.py      # HttpClient : UA, timeout 30s, retries backoff + Retry-After,
-│                       #   throttle 1 req/s/hôte, get() et post() via _request()
+│                       #   throttle 1 req/s/hôte (paramétrable), get() et post()
 ├── storage.py          # Storage (SQLite) : runs, jobs, save_company_jobs → CompanyDiff,
 │                       #   get_jobs(status), cycle de vie new/open/closed
 ├── filters.py          # Filters (motifs compilés en « mot entier »), keyword_match,
 │                       #   location_match (règle ordonnée), select_jobs
 ├── report.py           # export_csv + render_report/generate_report (Jinja2)
+├── server.py           # FastAPI : GET / (HTML), /api/jobs (JSON filtré),
+│                       #   /api/companies, /api/categories, /api/locations
 └── connectors/         # FETCHERS : ats → fetch_jobs(company, client) -> list[Job]
     ├── greenhouse.py   #   dict {jobs, meta} ; locations split ; et | ; metadata→remote
     ├── ashby.py        #   dict {jobs} ; location + secondaryLocations ; isRemote
     ├── lever.py        #   LISTE JSON nue ; createdAt en ms ; workplaceType
     ├── smartrecruiters.py # pagination offset/limit ; location.remote/hybrid
+    ├── successfactors.py # GET /search/?startRow=N, HTML parsing (2 layouts:
+    │                     #   tuiles <ul id="job-tile-list"> et tableau <table id="searchresults">)
     ├── workable.py     #   POST, pagination par curseur nextPage (clé token)
     └── workday.py      #   POST /wday/cxs/{tenant}/{site}/jobs, 20/page, token = URL
-templates/report.html.j2 # template Jinja2 (macros, auto-échappement)
+templates/
+├── report.html.j2      # template Jinja2 (macros, auto-échappement)
+└── index.html          # SPA vanilla JS : tableau offres + filtres interactifs
 tests/
 ├── fixtures/           # réponses API RÉELLES allégées + README de provenance
-├── helpers.py          # load_fixture, StubClient, SequenceStubClient (pagination)
-└── test_*.py           # 72 tests
+│   └── successfactors/ # pages HTML réelles (servier, recordati, chiesi, leo_pharma,
+│                       #   grunenthal, boehringer, idorsia, eisai, ema, octapharma)
+├── helpers.py          # load_fixture, load_fixture_text, StubClient, StubTextClient,
+│                       #   SequenceStubClient, SequenceStubTextClient
+├── test_server.py      # tests API FastAPI (TestClient)
+├── test_successfactors.py # tests connecteur SuccessFactors (2 layouts)
+└── test_*.py           # 97 tests au total
 ```
 
 ## 5. Décisions de conception (ne pas défaire sans raison)
@@ -140,12 +157,27 @@ tests/
    « structurelles » dans `tests/fixtures/README.md`.
 9. **Terminaison de pagination Workday sur « page partielle »** (< 20 résultats),
    jamais sur le champ `total` (voir bug §7).
+10. **Interface web = FastAPI + SPA vanilla JS** (ajouté le 2026-12-20) :
+    serveur local `uv run jobwatch serve`, API JSON `/api/jobs` avec filtres
+    (status, company, category, remote, location, q, view), frontend HTML/JS
+    sans framework. Réutilise `storage.py` et `filters.py` existants.
+    Pas de React/Vue — simplicité et pédagogie.
+11. **Catégorie pharma/biotech/tech = jointure à la lecture** : la catégorie
+    vient de `companies.yaml`, pas de la base SQLite. Le serveur charge les
+    deux sources et croise au moment de la requête API.
+12. **SuccessFactors = parsing HTML server-rendered** (pas d'API JSON) :
+    `GET /search/?locale=en_US&startRow={offset}` retourne du HTML avec les
+    offres. Deux layouts détectés automatiquement : tuiles (`<ul id="job-tile-list">`)
+    et tableau (`<table id="searchresults">`). L'endpoint AJAX `/services/` est
+    interdit par robots.txt → non utilisé.
+13. **Flag `--min-interval` sur `fetch`** : permet de ralentir le pacing pour
+    les hôtes derrière WAF (ex. `--min-interval 15.0` pour Workday).
 
-## 6. Entreprises suivies (18) et statut de vérification
+## 6. Entreprises suivies (28) et statut de vérification
 
-| Entreprise | ATS | Token | Offres constatées | Note |
+| Entreprise | ATS | Token | Offres | Note |
 |---|---|---|---|---|
-| Anthropic | greenhouse | `anthropic` | 726 | |
+| Anthropic | greenhouse | `anthropic` | 727 | |
 | Isomorphic Labs | greenhouse | `isomorphiclabs` | 39 | |
 | Ultragenyx | greenhouse | `ultragenyxpharmaceutical` | 7 | |
 | Kyowa Kirin | greenhouse | `kyowakirinusa90` | 19 | entité US ; offre UE introuvable |
@@ -153,20 +185,36 @@ tests/
 | Owkin | ashby | `owkin` | 8 | pas Greenhouse ! |
 | Mistral AI | ashby | `mistral.ai` | 294 | pas Lever ! |
 | Aqemia | lever | `aqemia.com` | 0 | board vide au 2026-12-19 |
-| Sobi | smartrecruiters | `Sobi` | 83 | voir arbitrage robots.txt §8 |
+| Sobi | smartrecruiters | `Sobi` | 84 | voir arbitrage robots.txt §8 |
 | Hugging Face | workable | `huggingface` | 5 | |
 | Ascendis Pharma | workable | `ascendis-pharma` | 70 | |
-| Sanofi | workday | `https://sanofi.wd3.myworkdayjobs.com/SanofiCareers` | 1160 | vérifié |
-| Biogen | workday | `https://biibhr.wd3.myworkdayjobs.com/external` | 233 | vérifié |
-| argenx | workday | `https://argenx.wd3.myworkdayjobs.com/External_Careers` | 179 | fetch réel 179/179 ✅ |
-| AstraZeneca | workday | `https://astrazeneca.wd3.myworkdayjobs.com/Careers` | 1373 | vérifié |
-| Takeda | workday | `https://takeda.wd3.myworkdayjobs.com/External` | ? | **instance en maintenance** au 2026-12-19, à retester |
-| Ipsen | workday | `https://ipsen.wd103.myworkdayjobs.com/Ipsen_Careers` | ? | 429 WAF à la vérif, à retester |
-| Pfizer | workday | `https://pfizer.wd1.myworkdayjobs.com/PfizerCareers` | ? | 429 WAF à la vérif, à retester |
+| Sanofi | workday | `https://sanofi.wd3.myworkdayjobs.com/SanofiCareers` | 0 | WAF 429 bloque le fetch, à retester |
+| Biogen | workday | `https://biibhr.wd3.myworkdayjobs.com/external` | 233 | ✅ fetch réel 2026-12-20 (pacing 15s) |
+| argenx | workday | `https://argenx.wd3.myworkdayjobs.com/External_Careers` | 179 | URLs corrigées en base (bug §7.7) |
+| AstraZeneca | workday | `https://astrazeneca.wd3.myworkdayjobs.com/Careers` | 0 | WAF 429 bloque le fetch, à retester |
+| Takeda | workday | `https://takeda.wd3.myworkdayjobs.com/External` | 0 | 422/429, instance en maintenance |
+| Ipsen | workday | `https://ipsen.wd103.myworkdayjobs.com/Ipsen_Careers` | 0 | 429 WAF, à retester |
+| Pfizer | workday | `https://pfizer.wd1.myworkdayjobs.com/PfizerCareers` | 0 | 429 WAF, à retester |
+| Servier | successfactors | `jobs.servier.com` | 150 | ✅ layout tuiles, 30/page |
+| Chiesi | successfactors | `careers.chiesi.com` | 133 | ✅ layout tableau, 25/page |
+| Recordati | successfactors | `careers.recordati.com` | 60 | ✅ layout tuiles, 20/page |
+| LEO Pharma | successfactors | `jobs.leo-pharma.com` | 72 | ✅ layout tableau |
+| Grünenthal | successfactors | `careers.grunenthal.com` | 43 | ✅ layout tableau |
+| Boehringer Ingelheim | successfactors | `jobs.boehringer-ingelheim.com` | 325 | ✅ layout tuiles (620 annoncées, 325 capturées) |
+| Idorsia | successfactors | `careers.idorsia.com` | 7 | ✅ layout tableau |
+| Eisai | successfactors | `careers.eisai.net` | 7 | ✅ layout tuiles, locations vides (structure différente) |
+| EMA | successfactors | `careers.ema.europa.eu` | 3 | ✅ layout tableau, Agence Europ. du Médicament |
+| Octapharma | successfactors | `careers.octapharma.com` | 56 | ✅ layout tableau, site à Lingolsheim (FR) |
 
-Non ajoutés (décisions utilisateur) : **DeepMind** (écarté, voir §8), **Alexion**
-(site `Alexion` sur le tenant astrazeneca.wd3, URL identifiée, endpoint non testé),
-**NVIDIA** (ATS pas encore cherché), **InstaDeep** (reporté phase 7).
+Non ajoutés (décisions utilisateur ou techniques) : **DeepMind** (écarté, voir §8),
+**Alexion** (site `Alexion` sur le tenant astrazeneca.wd3, endpoint non testé),
+**NVIDIA** (ATS pas encore cherché), **InstaDeep** (WordPress, reporté),
+**Daiichi Sankyo / STADA / B. Braun** (SuccessFactors mais recherche AJAX,
+endpoint `/services/` interdit par robots.txt), **Bayer** (frontend Paradox/Olivia
++ backend Workday, complexe), **Roche / Merck KGaA** (Phenom People, API nécessite
+CSRF + session — pas de navigateur headless), **Lupin / Cipla / Sun Pharma**
+(SuccessFactors compatibles mais pharma indienne, hors critères EU),
+**Alnylam** (Drupal custom).
 
 **Méthode de découverte d'un tenant Workday** : page Careers → URL
 `https://{tenant}.wd{N}.myworkdayjobs.com/{locale}/{site}` → tenant = préfixe du
@@ -196,6 +244,20 @@ sous-domaine, site = segment après la locale (ignorée), endpoint =
    de plusieurs minutes ; pages de maintenance possibles. Le backoff client
    (1/2/4 s) ne « traverse » pas ces cooldowns → échec propre, données préservées.
    Pour la phase 8, envisager un pacing plus lent pour Workday.
+   **Constat 2026-12-20** : le WAF semble par-hôte (pas par-IP) — on peut fetcher
+   plusieurs tenants Workday en parallèle. Biogen a réussi avec `--min-interval 15.0`
+   (233 offres) ; Sanofi/AZ/argenx ont échoué en 429 même à 10s d'intervalle.
+7. **URLs Workday sans segment site** (bug critique, corrigé le 2026-12-20) :
+   `externalPath` returned par l'API Workday ne contient PAS le segment site.
+   L'URL était construite `https://{host}{externalPath}` au lieu de
+   `https://{host}/{site}{externalPath}` → **tous les liens Workday retournaient 404**.
+   Corrigé dans `workday.py` (`_to_job` reçoit maintenant `site`) + test de
+   non-régression `test_url_includes_site_segment` + 179 URLs argenx réparées
+   directement en base SQLite.
+8. **Pagination SuccessFactors en boucle infinie** (corrigé le 2026-12-20) :
+   pour le layout tableau, `total` vaut None et la condition de terminaison
+   ne se déclenchait jamais. Corrigé : arrêt sur page partielle (< précédent),
+   détection de pages dupliquées (même premier external_id), garde-fou offset > 10000.
 
 ## 8. Arbitrages robots.txt / CGU (documentés)
 
@@ -209,6 +271,19 @@ sous-domaine, site = segment après la locale (ignorée), endpoint =
 - **Workable** : robots.txt autorise (Disallow vide). Endpoint POST non documenté
   rétro-ingénieré depuis le bundle JS du frontend (méthode réutilisée pour Workday).
 - **Lever** : robots.txt `Allow: /` + `Crawl-delay: 1` (conforme à notre 1 req/s).
+- **SuccessFactors** (14 entreprises) : robots.txt **identique sur tous les tenants**
+  vérifiés (Servier, Chiesi, Recordati, LEO Pharma, Grünenthal, Boehringer, Idorsia,
+  Eisai, EMA, Octapharma, Daiichi Sankyo, STADA, B. Braun, Lupin, Cipla, Sun Pharma) :
+  `Disallow: /services/` (endpoint AJAX de pagination), mais `/search/` et `/job/`
+  sont **autorisés**. On utilise `GET /search/?locale=en_US&startRow={offset}`
+  (HTML server-rendered, pas l'API AJAX).
+- **Phenom People** (Roche, Merck KGaA) : robots.txt autorise la recherche, mais
+  l'API nécessite CSRF token + session cookie + headers spécifiques. **Écarté** :
+  pas de navigateur headless dans le projet, rétro-ingénierie trop complexe.
+- **Bayer** (jobs.bayer.com) : robots.txt très permissif (juste `Sitemap:`).
+  Frontend Paradox/Olivia avec données JSON embarquées dans `window.__PRELOAD_STATE__`
+  (444 offres, 10/page). Backend = Workday (`bayer.wd103.myworkdayjobs.com`).
+  **Non implémenté** : complexe (double ATS), à revoir si besoin.
 
 ## 9. Limites connues / à calibrer
 
@@ -227,23 +302,32 @@ sous-domaine, site = segment après la locale (ignorée), endpoint =
   conservé tel quel ; le détail n'existe que sur la page de l'offre.
 - **remote=None chez Greenhouse** sans metadata (ex. Bioptimus « Paris / Remote
   EU » dans location.name non exploité) — heuristique à affiner si besoin.
-- **Takeda / Ipsen / Pfizer** : à retester (`uv run jobwatch fetch --company X`).
+- **Takeda / Ipsen / Pfizer / Sanofi / AstraZeneca** : WAF Workday bloque le
+  fetch (429). À retester avec `--min-interval 15.0` ou plus, après cooldown.
+- **SuccessFactors Eisai** : locations vides dans le parsing (structure HTML
+  légèrement différente des autres tenants). À affiner si besoin.
+- **SuccessFactors Boehringer** : 325 offres capturées sur 620 annoncées
+  (aria-rowcount). Pagination partielle — à investiguer.
+- **SuccessFactors** : pas de département ni remote dans le listing HTML.
+  Les locations sont au format « Ville, CC, postal » (ex. « GIF-SUR-YVETTE, FR, 91190 »).
 - **Essai à blanc filtres** au 2026-12-19 : 18 offres sélectionnées sur 1253
-  (avant l'ajout Workday), toutes on-target.
+  (avant l'ajout Workday), toutes on-target. **À refaire** avec les ~2520 offres
+  actuelles (beaucoup de nouvelles entreprises pharma/biotech).
 
 ## 10. Prochaines étapes concrètes
 
-### Phase 7 — sources moins structurées (prochaine)
-1. **InstaDeep** : site WordPress, board d'offres chargé en JS, pas d'API
-   publique identifiée. Explorer l'API interne (méthode bundle JS comme
-   Workable/Workday) en vérifiant robots.txt d'abord.
-2. **Astellas** : chercher un flux RSS Avature avant tout parsing HTML.
-3. **SAP SuccessFactors** : Servier, Chiesi, Recordati, Daiichi Sankyo,
-   LEO Pharma, Alnylam, Grünenthal (careers.grunenthal.com). Chercher RSS/sitemap
-   d'abord.
-4. **Tableaux HTML** : Novartis, Lundbeck — en dernier recours (parsing HTML).
-5. Pour chaque source : vérifier réellement l'endpoint, montrer la structure,
-   fixture, robots.txt, PUIS coder. Une entrée `companies.yaml` par entreprise.
+### Calibrage filtres (prioritaire)
+- Refaire l'essai à blanc avec les ~2520 offres actuelles : compter les offres
+  sélectionnées, **lire les titres** pour vérifier que les filtres correspondent
+  toujours aux critères. Ajouter les lieux français réels dans `europe_patterns`
+  (ex. « Lingolsheim », « Verna », « Gif-sur-Yvette », « Suresnes », « Biberach »).
+
+### Workday (à retester après cooldown WAF)
+- `uv run jobwatch fetch --company sanofi --min-interval 15.0` (~1147 offres)
+- `uv run jobwatch fetch --company astrazeneca --min-interval 15.0` (~1385 offres)
+- `uv run jobwatch fetch --company ipsen --min-interval 15.0`
+- `uv run jobwatch fetch --company pfizer --min-interval 15.0`
+- Takeda : instance en maintenance, à retester plus tard.
 
 ### Phase 8 — automatisation
 1. Créer le dépôt GitHub **PRIVÉ** sur le compte personnel de l'utilisateur
@@ -252,14 +336,24 @@ sous-domaine, site = segment après la locale (ignorée), endpoint =
    rapport conservés comme **artefacts** (le dépôt reste privé).
 3. Notification des nouvelles offres : proposer les options à l'utilisateur
    (issue GitHub, e-mail) — trancher avec lui.
-4. Prévoir le pacing Workday (WAF) : fetch long, éventuellement min_interval
-   plus grand pour les hôtes Workday.
+4. Prévoir le pacing Workday (WAF) : fetch long, `--min-interval 15.0` minimum
+   pour les hôtes Workday.
 
-### Calibrage continu
-- Après chaque nouveau fetch d'une grosse entreprise, refaire l'essai à blanc :
-  compter les offres sélectionnées, **lire les titres** pour vérifier que les
-  filtres correspondent toujours aux critères (c'est ainsi qu'a été repéré le
-  mot-clé « ai » trop large).
+### Améliorations UI possibles
+- Favoris/étoiles sur les offres
+- Notes par offre
+- Tri par colonnes
+- Pagination côté serveur (actuellement tout est chargé)
+- Mode sombre
+- Détecter et afficher les offres « closes » différemment
+
+### Sources restantes (phase 7 résiduel)
+- **InstaDeep** : WordPress, board JS, pas d'API publique identifiée.
+- **Astellas** : chercher un flux RSS Avature.
+- **Novartis, Lundbeck** : tableaux HTML en dernier recours.
+- **Phenom People** (Roche, Merck KGaA) : API complexe (CSRF + session), écarté
+  sauf si navigateur headless autorisé.
+- **Bayer** : JSON embarqué dans `__PRELOAD_STATE__` + backend Workday.
 
 ## 11. Notes pour l'assistant d'une nouvelle session
 

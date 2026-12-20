@@ -27,6 +27,10 @@ Particularités constatées :
 - department et remote ne sont pas fournis par l'endpoint liste : None ;
 - WAF avec rate limiting agressif (429) et pages de maintenance possibles :
   le HttpClient gère le backoff, la CLI isole les erreurs par entreprise.
+
+Bug corrigé le 2026-12-20 : externalPath ne contient pas le segment site.
+L'URL publique d'une offre est https://{host}/{site}/job/... et non
+https://{host}/job/... — sans {site}, tous les liens retournaient 404.
 """
 
 from datetime import UTC, datetime
@@ -55,7 +59,7 @@ def fetch_jobs(company: Company, client: HttpClient) -> list[Job]:
         }
         data = client.post(url, json=body).json()
         postings = data.get("jobPostings") or []
-        jobs.extend(_to_job(company, host, raw) for raw in postings)
+        jobs.extend(_to_job(company, host, site, raw) for raw in postings)
         # Dernière page : moins de PAGE_LIMIT résultats (ou page vide).
         # NB : ne pas se fier au champ « total » pour terminer — constaté sur
         # l'API réelle le 2026-12-19 : il vaut 0 sur les pages suivantes.
@@ -80,8 +84,15 @@ def _parse_token(token: str) -> tuple[str, str, str]:
     return host, tenant, site
 
 
-def _to_job(company: Company, host: str, raw: dict[str, Any]) -> Job:
-    """Traduit une offre brute Workday en Job normalisé."""
+def _to_job(company: Company, host: str, site: str, raw: dict[str, Any]) -> Job:
+    """Traduit une offre brute Workday en Job normalisé.
+
+    L'URL publique d'une offre Workday inclut le segment site :
+    https://{host}/{site}/job/{location}/{title}_{req_id}
+    Or externalPath ne contient QUE /job/{location}/{title}_{req_id} (sans le site).
+    Bug corrigé le 2026-12-20 : l'URL était construite sans {site}, d'où des
+    liens morts (404) pour toutes les offres Workday.
+    """
     external_path = raw.get("externalPath") or ""
     bullet_fields = raw.get("bulletFields") or []
     # Identifiant de réquisition : bulletFields[0], sinon suffixe de externalPath.
@@ -94,7 +105,7 @@ def _to_job(company: Company, host: str, raw: dict[str, Any]) -> Job:
         external_id=external_id,
         title=(raw.get("title") or "").strip(),
         locations=_extract_locations(raw.get("locationsText")),
-        url=f"https://{host}{external_path}",
+        url=f"https://{host}/{site}{external_path}",
         department=None,  # non fourni par l'endpoint liste
         remote=None,  # non fourni ; les filtres déduisent des lieux
         posted_at=_parse_date(raw.get("startDate")),

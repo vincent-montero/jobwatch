@@ -51,3 +51,16 @@ Endpoint non documenté (frontend myworkdayjobs.com). Pagination offset/limit
 - `astrazeneca.json` : board **suivi** AstraZeneca, 2 offres sur 1373.
 - Takeda (maintenance), Ipsen et Pfizer (429 WAF) : pas de fixture à la vérification
   du 2026-12-19 ; endpoints à retester.
+
+## successfactors/ — GET `https://{host}/search/?locale=en_US&startRow={offset}`
+
+Pages de recherche HTML réelles (server-rendered), capturées le 2026-12-20.
+Deux thèmes HTML : **tuiles** (`<ul id="job-tile-list">`) pour Servier/Recordati,
+**tableau** (`<table id="searchresults">`) pour Chiesi/LEO Pharma.
+Pagination par paramètre `startRow` (offset en nombre d'offres).
+robots.txt identique sur les 4 tenants : `/search/` et `/job/` autorisés,
+`/services/` (endpoint AJAX) interdit — non utilisé.
+- `servier_page1.html` : page 1 réelle (30 offres sur 249), layout tuiles.
+- `recordati_page1.html` : page 1 réelle (20 offres sur 89), layout tuiles.
+- `chiesi_page1.html` : page 1 réelle (25 offres), layout tableau.
+- `leo_pharma_page1.html` : page 1 réelle, layout tableau.

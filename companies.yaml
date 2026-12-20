@@ -128,3 +128,68 @@ companies:
     ats: workday
     token: https://pfizer.wd1.myworkdayjobs.com/PfizerCareers
     active: true
+
+  # --- SuccessFactors (phase 7, ajoutés le 2026-12-20) ---
+  # Vérifiés le 2026-12-20 : même robots.txt sur les 4 tenants
+  # (/search/ et /job/ autorisés, /services/ interdit).
+  # Deux thèmes HTML : tuiles (Servier, Recordati) et tableau (Chiesi, LEO Pharma).
+
+  - name: Servier
+    category: pharma
+    ats: successfactors
+    token: jobs.servier.com
+    active: true
+
+  - name: Chiesi
+    category: pharma
+    ats: successfactors
+    token: careers.chiesi.com
+    active: true
+
+  - name: Recordati
+    category: pharma
+    ats: successfactors
+    token: careers.recordati.com
+    active: true
+
+  - name: LEO Pharma
+    category: pharma
+    ats: successfactors
+    token: jobs.leo-pharma.com
+    active: true
+
+  - name: Grünenthal
+    category: pharma
+    ats: successfactors
+    token: careers.grunenthal.com
+    active: true
+
+  - name: Boehringer Ingelheim
+    category: pharma
+    ats: successfactors
+    token: jobs.boehringer-ingelheim.com
+    active: true
+
+  - name: Idorsia
+    category: biotech
+    ats: successfactors
+    token: careers.idorsia.com
+    active: true
+
+  - name: Eisai
+    category: pharma
+    ats: successfactors
+    token: careers.eisai.net
+    active: true
+
+  - name: EMA
+    category: pharma
+    ats: successfactors
+    token: careers.ema.europa.eu
+    active: true
+
+  - name: Octapharma
+    category: biotech
+    ats: successfactors
+    token: careers.octapharma.com
+    active: true
