@@ -14,9 +14,10 @@ class Company(BaseModel):
     """Une entreprise suivie, telle que déclarée dans companies.yaml."""
 
     name: str
-    category: str  # pharma, biotech, tech...
-    ats: str  # greenhouse, ashby, ...
-    token: str  # identifiant propre à l'ATS
+    category: str  # pharma, biotech, tech, medtech...
+    ats: str  # greenhouse, ashby, lever, smartrecruiters, successfactors,
+    #         workable, workday, phenom, avature, teamtailor, jobvite, unknown
+    token: str  # identifiant propre à l'ATS (peut être vide si unknown)
     active: bool = True
 
 

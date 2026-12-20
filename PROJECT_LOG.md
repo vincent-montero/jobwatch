@@ -1,7 +1,7 @@
 # jobwatch — Journal de projet & passation de session
 
 > Document de reprise : lire ce fichier en premier dans une nouvelle session.
-> Dernière mise à jour : 2026-12-20 (session UI + SuccessFactors + curl_cffi Workday + calibrage filtres).
+> Dernière mise à jour : 2026-12-20 (recensement Big/Mid-Pharma complet : 106 entreprises, ~15800 offres).
 
 ## 1. Le projet en une page
 
@@ -90,9 +90,10 @@ Historique Git (du plus ancien au plus récent) : `2be96d3` P0, `1322610` 1.2,
 `dd248a4` 1.3, `1a1956e` 1.4, `fbc0dbc` 2.1, `99f924e` 2.2, `187d134` P3,
 `9eb1632` P4, `496f9e5`+`8e87cb3` 5.1, `09ac686` 5.2, `f0d3aee` P6,
 `932f0f0` docs.
-État au 2026-12-20 : **97 tests verts, ruff clean**, **~5820 offres** en base locale
-(dont **~4192 pharma**, **~593 biotech**, **~1034 tech**), **28 entreprises** configurées,
-**57 offres** sélectionnées par les filtres.
+État au 2026-12-20 : **98 tests verts, ruff clean**, **~15 800 offres** en base locale
+(dont **~11 400 pharma**, **~3 100 biotech**, **~1 300 tech**), **106 entreprises**
+recensées dans companies.yaml (52 actives, 54 documentées pour future implémentation),
+**89 offres** sélectionnées par les filtres.
 
 ## 4. Structure du projet
 

@@ -159,7 +159,10 @@ def _fetch_company(
     En cas d'erreur, on n'enregistre RIEN pour cette entreprise : on ne peut
     pas déclarer disparues des offres qu'on n'a pas pu vérifier.
     """
-    fetch = FETCHERS[company.ats]
+    fetch = FETCHERS.get(company.ats)
+    if fetch is None:
+        print(f"\n## {company.name} — ATS '{company.ats}' non implémenté (ignoré)")
+        return
     try:
         jobs = fetch(company, client)
     except Exception as error:  # large volontairement : on veut continuer les autres

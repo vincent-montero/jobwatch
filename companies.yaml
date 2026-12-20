@@ -1,49 +1,32 @@
 # Liste des entreprises suivies par jobwatch.
 #
 # ats   : le connecteur à utiliser (greenhouse, ashby, lever, smartrecruiters,
-#         workable, workday)
+#         successfactors, workable, workday)
 # token : identifiant propre à l'ATS
 #         - Greenhouse : le "board token" (ex. job-boards.greenhouse.io/<token>)
 #         - Ashby       : le nom du board (ex. jobs.ashbyhq.com/<token>)
 #         - Lever       : le slug (ex. jobs.lever.co/<token>)
 #         - SmartRecruiters : l'identifiant entreprise (ex. jobs.smartrecruiters.com/<token>)
+#         - SuccessFactors : le host (ex. jobs.servier.com)
 #         - Workable    : le slug du compte (ex. apply.workable.com/<token>)
 #         - Workday     : l'URL de base du site, ex.
 #                         https://sanofi.wd3.myworkdayjobs.com/SanofiCareers
 #                         (le connecteur en dérive host/tenant/site)
 # active: false pour mettre une entreprise en pause sans la supprimer.
+#         Utile pour documenter des entreprises dont le connecteur n'est pas
+#         encore implémenté (ex. phenom, avature, teamtailor).
 #
-# Tokens vérifiés réellement le 2026-12-19 (voir README).
+# Dernière mise à jour : 2026-12-20 (recensement Big/Mid-Pharma complet).
 
 companies:
+  # ============================================================
+  # TECH / AI (existant)
+  # ============================================================
+
   - name: Anthropic
     category: tech
     ats: greenhouse
     token: anthropic
-    active: true
-
-  - name: Isomorphic Labs
-    category: biotech
-    ats: greenhouse
-    token: isomorphiclabs
-    active: true
-
-  - name: Ultragenyx
-    category: biotech
-    ats: greenhouse
-    token: ultragenyxpharmaceutical
-    active: true
-
-  - name: Kyowa Kirin
-    category: pharma
-    ats: greenhouse
-    token: kyowakirinusa90
-    active: true
-
-  - name: Bioptimus
-    category: biotech
-    ats: greenhouse
-    token: bioptimus8
     active: true
 
   - name: Owkin
@@ -58,39 +41,44 @@ companies:
     token: mistral.ai
     active: true
 
-  - name: Aqemia
-    category: biotech
-    ats: lever
-    token: aqemia.com
-    active: true
-
-  - name: Sobi
-    category: pharma
-    ats: smartrecruiters
-    token: Sobi
-    active: true
-
   - name: Hugging Face
     category: tech
     ats: workable
     token: huggingface
     active: true
 
+  # ============================================================
+  # BIOTECH (existant)
+  # ============================================================
+
+  - name: Isomorphic Labs
+    category: biotech
+    ats: greenhouse
+    token: isomorphiclabs
+    active: true
+
+  - name: Ultragenyx
+    category: biotech
+    ats: greenhouse
+    token: ultragenyxpharmaceutical
+    active: true
+
+  - name: Bioptimus
+    category: biotech
+    ats: greenhouse
+    token: bioptimus8
+    active: true
+
+  - name: Aqemia
+    category: biotech
+    ats: lever
+    token: aqemia.com
+    active: true
+
   - name: Ascendis Pharma
     category: biotech
     ats: workable
     token: ascendis-pharma
-    active: true
-
-  # --- Workday (token = URL de base du site) ---
-  # Vérifiés le 2026-12-19 : Sanofi, Biogen, argenx, AstraZeneca.
-  # Takeda : instance en maintenance à la vérification. Ipsen, Pfizer :
-  # endpoints en 429 (rate limiting WAF) à la vérification — à retester.
-
-  - name: Sanofi
-    category: pharma
-    ats: workday
-    token: https://sanofi.wd3.myworkdayjobs.com/SanofiCareers
     active: true
 
   - name: Biogen
@@ -105,16 +93,32 @@ companies:
     token: https://argenx.wd3.myworkdayjobs.com/External_Careers
     active: true
 
+  - name: Idorsia
+    category: biotech
+    ats: successfactors
+    token: careers.idorsia.com
+    active: true
+
+  - name: Octapharma
+    category: biotech
+    ats: successfactors
+    token: careers.octapharma.com
+    active: true
+
+  # ============================================================
+  # PHARMA — Workday (existant, vérifiés 2026-12-20 via curl_cffi)
+  # ============================================================
+
+  - name: Sanofi
+    category: pharma
+    ats: workday
+    token: https://sanofi.wd3.myworkdayjobs.com/SanofiCareers
+    active: true
+
   - name: AstraZeneca
     category: pharma
     ats: workday
     token: https://astrazeneca.wd3.myworkdayjobs.com/Careers
-    active: true
-
-  - name: Takeda
-    category: pharma
-    ats: workday
-    token: https://takeda.wd3.myworkdayjobs.com/External
     active: true
 
   - name: Ipsen
@@ -129,10 +133,169 @@ companies:
     token: https://pfizer.wd1.myworkdayjobs.com/PfizerCareers
     active: true
 
-  # --- SuccessFactors (phase 7, ajoutés le 2026-12-20) ---
-  # Vérifiés le 2026-12-20 : même robots.txt sur les 4 tenants
-  # (/search/ et /job/ autorisés, /services/ interdit).
-  # Deux thèmes HTML : tuiles (Servier, Recordati) et tableau (Chiesi, LEO Pharma).
+  - name: Takeda
+    category: pharma
+    ats: workday
+    token: https://takeda.wd3.myworkdayjobs.com/External
+    active: true
+    # NOTE: erreur 422 — token à investiguer (tenant/site peut-être incorrect).
+    # Takeda utilise aussi Avature sur jobs.takeda.com (connecteur non implémenté).
+
+  # ============================================================
+  # PHARMA — Workday (NOUVEAU 2026-12-20, vérifiés via curl_cffi)
+  # ============================================================
+
+  - name: Novartis
+    category: pharma
+    ats: workday
+    token: https://novartis.wd3.myworkdayjobs.com/Novartis_Careers
+    active: true
+    # 875 offres vérifiées le 2026-12-20
+
+  - name: Eli Lilly
+    category: pharma
+    ats: workday
+    token: https://lilly.wd115.myworkdayjobs.com/LLY
+    active: true
+    # 789 offres vérifiées le 2026-12-20
+
+  - name: Gilead Sciences
+    category: pharma
+    ats: workday
+    token: https://gilead.wd1.myworkdayjobs.com/gileadcareers
+    active: true
+    # 380 offres vérifiées le 2026-12-20
+
+  - name: Vertex Pharmaceuticals
+    category: pharma
+    ats: workday
+    token: https://vrtx.wd501.myworkdayjobs.com/Vertex_Careers
+    active: true
+    # 249 offres vérifiées le 2026-12-20
+
+  - name: Regeneron
+    category: biotech
+    ats: workday
+    token: https://regeneron.wd1.myworkdayjobs.com/Careers
+    active: true
+    # 714 offres vérifiées le 2026-12-20
+
+  - name: Bristol Myers Squibb
+    category: pharma
+    ats: workday
+    token: https://bristolmyerssquibb.wd5.myworkdayjobs.com/BMS
+    active: true
+    # 685 offres vérifiées le 2026-12-20
+
+  - name: Amgen
+    category: biotech
+    ats: workday
+    token: https://amgen.wd1.myworkdayjobs.com/Careers
+    active: true
+    # 1624 offres vérifiées le 2026-12-20
+
+  - name: Merck & Co (MSD)
+    category: pharma
+    ats: workday
+    token: https://msd.wd5.myworkdayjobs.com/SearchJobs
+    active: true
+    # 766 offres vérifiées le 2026-12-20
+
+  - name: Moderna
+    category: biotech
+    ats: workday
+    token: https://modernatx.wd1.myworkdayjobs.com/M_tx
+    active: true
+    # 235 offres vérifiées le 2026-12-20
+
+  - name: GSK
+    category: pharma
+    ats: workday
+    token: https://gsk.wd5.myworkdayjobs.com/GSKCareers
+    active: true
+    # 768 offres vérifiées le 2026-12-20
+    # NOTE: GSK utilise aussi Phenom People sur jobs.gsk.com
+
+  - name: Roche
+    category: pharma
+    ats: workday
+    token: https://roche.wd3.myworkdayjobs.com/ROG-A2O-GENE
+    active: true
+    # 286 offres vérifiées le 2026-12-20 (site Gene Therapeutics)
+    # NOTE: Roche utilise aussi Phenom People sur careers.roche.com (site principal)
+
+  - name: Pierre Fabre
+    category: pharma
+    ats: workday
+    token: https://pierrefabre.wd3.myworkdayjobs.com/External_Career_Site
+    active: true
+    # 267 offres vérifiées le 2026-12-20
+
+  - name: Menarini
+    category: pharma
+    ats: workday
+    token: https://menarini.wd103.myworkdayjobs.com/Menarini_Global_Careers
+    active: true
+    # 120 offres vérifiées le 2026-12-20
+
+  - name: Almirall
+    category: pharma
+    ats: workday
+    token: https://almirall.wd3.myworkdayjobs.com/PrivateExternalCareerSite
+    active: true
+    # 8 offres vérifiées le 2026-12-20
+
+  # ============================================================
+  # BIOTECH — Workday (NOUVEAU 2026-12-20, vérifiés via curl_cffi)
+  # ============================================================
+
+  - name: BioMarin
+    category: biotech
+    ats: workday
+    token: https://biomarpeople.wd3.myworkdayjobs.com/BioMar
+    active: true
+    # 16 offres vérifiées le 2026-12-20
+    # NOTE: BioMarin utilise aussi Jobvite sur careers.biomarin.com
+
+  - name: Sarepta Therapeutics
+    category: biotech
+    ats: workday
+    token: https://sarepta.wd5.myworkdayjobs.com/sarepta_external
+    active: true
+    # 22 offres vérifiées le 2026-12-20
+
+  - name: Neurocrine Biosciences
+    category: biotech
+    ats: workday
+    token: https://neurocrine.wd5.myworkdayjobs.com/Neurocrinecareers
+    active: true
+    # 127 offres vérifiées le 2026-12-20
+
+  - name: Intellia Therapeutics
+    category: biotech
+    ats: workday
+    token: https://intelliatx.wd1.myworkdayjobs.com/intelliatxcareers
+    active: true
+    # 8 offres vérifiées le 2026-12-20
+
+  - name: CRISPR Therapeutics
+    category: biotech
+    ats: workday
+    token: https://crisprtx.wd12.myworkdayjobs.com/careers
+    active: true
+    # 23 offres vérifiées le 2026-12-20
+
+  - name: Genmab
+    category: biotech
+    ats: workday
+    token: https://genmab.wd3.myworkdayjobs.com/Genmab_Careers_Site
+    active: true
+    # 0 offre au 2026-12-20 (board vide ou site différent)
+    # NOTE: Genmab utilise aussi Phenom People sur careers.genmab.com
+
+  # ============================================================
+  # PHARMA — SuccessFactors (existant)
+  # ============================================================
 
   - name: Servier
     category: pharma
@@ -170,12 +333,6 @@ companies:
     token: jobs.boehringer-ingelheim.com
     active: true
 
-  - name: Idorsia
-    category: biotech
-    ats: successfactors
-    token: careers.idorsia.com
-    active: true
-
   - name: Eisai
     category: pharma
     ats: successfactors
@@ -188,8 +345,460 @@ companies:
     token: careers.ema.europa.eu
     active: true
 
-  - name: Octapharma
-    category: biotech
+  # ============================================================
+  # PHARMA — SuccessFactors (NOUVEAU 2026-12-20, vérifiés)
+  # ============================================================
+
+  - name: Novo Nordisk
+    category: pharma
     ats: successfactors
-    token: careers.octapharma.com
+    token: careers.novonordisk.com
     active: true
+    # 100 offres vérifiées le 2026-12-20 (layout tableau)
+
+  - name: Astellas
+    category: pharma
+    ats: successfactors
+    token: careers.astellas.com
+    active: true
+    # 25 offres vérifiées le 2026-12-20 (layout tableau)
+
+  - name: Dompé
+    category: pharma
+    ats: successfactors
+    token: careers.dompe.com
+    active: true
+    # 9 offres vérifiées le 2026-12-20 (layout tableau)
+
+  # ============================================================
+  # PHARMA — SmartRecruiters (NOUVEAU 2026-12-20, vérifiés)
+  # ============================================================
+
+  - name: Sobi
+    category: pharma
+    ats: smartrecruiters
+    token: Sobi
+    active: true
+
+  - name: AbbVie
+    category: pharma
+    ats: smartrecruiters
+    token: AbbVie
+    active: true
+    # 2102 offres vérifiées le 2026-12-20 !
+
+  # ============================================================
+  # PHARMA — Kyowa Kirin (existant, Greenhouse US)
+  # ============================================================
+
+  - name: Kyowa Kirin
+    category: pharma
+    ats: greenhouse
+    token: kyowakirinusa90
+    active: true
+
+  # ============================================================
+  # ENTREPRISES DOCUMENTÉES — connecteur NON implémenté (active: false)
+  # Ces entreprises sont recensées pour future implémentation.
+  # ============================================================
+
+  # --- Phenom People (connecteur à créer) ---
+  # L'API nécessite CSRF token + session — complexe sans navigateur headless.
+  # More info: https://careers.roche.com, https://careers.merckgroup.com
+
+  - name: Merck KGaA
+    category: pharma
+    ats: phenom
+    token: careers.merckgroup.com
+    active: false
+    # Phenom People — connecteur non implémenté (CSRF + session requis)
+
+  - name: UCB
+    category: pharma
+    ats: phenom
+    token: careers.ucb.com
+    active: false
+    # Phenom People — connecteur non implémenté
+
+  - name: Organon
+    category: pharma
+    ats: phenom
+    token: jobs.organon.com
+    active: false
+    # Phenom People — connecteur non implémenté
+
+  - name: Siemens Healthineers
+    category: medtech
+    ats: phenom
+    token: careers.siemens-healthineers.com
+    active: false
+    # Phenom People — connecteur non implémenté
+
+  - name: Thermo Fisher Scientific
+    category: medtech
+    ats: phenom
+    token: careers.thermofisher.com
+    active: false
+    # Phenom People + Oracle — connecteur non implémenté
+
+  # --- Avature (connecteur à créer) ---
+
+  - name: Takeda (Avature)
+    category: pharma
+    ats: avature
+    token: jobs.takeda.com
+    active: false
+    # Avature — connecteur non implémenté.
+    # Alternative au Workday Takeda (erreur 422).
+
+  # --- Teamtailor / Welcome to the Jungle (connecteur à créer) ---
+
+  - name: Aqemia (Teamtailor)
+    category: biotech
+    ats: teamtailor
+    token: aqemia
+    active: false
+    # Teamtailor/WTTJ détecté sur careers.aqemia.com — connecteur non implémenté.
+    # L'entry Lever ci-dessus reste active (board vide).
+
+  # --- Jobvite (connecteur à créer) ---
+
+  - name: BioMarin (Jobvite)
+    category: biotech
+    ats: jobvite
+    token: biomarin
+    active: false
+    # Jobvite détecté sur careers.biomarin.com — connecteur non implémenté.
+    # L'entry Workday ci-dessus reste active.
+
+  # --- SuccessFactors AJAX (robots.txt interdit /services/) ---
+
+  - name: Daiichi Sankyo
+    category: pharma
+    ats: successfactors
+    token: careers.daiichisankyo.com
+    active: false
+    # SuccessFactors mais recherche AJAX (endpoint /services/ interdit par robots.txt)
+
+  - name: STADA
+    category: pharma
+    ats: successfactors
+    token: jobs.stada.com
+    active: false
+    # SuccessFactors mais recherche AJAX (endpoint /services/ interdit par robots.txt)
+
+  - name: B. Braun
+    category: medtech
+    ats: successfactors
+    token: jobs.bbraun.com
+    active: false
+    # SuccessFactors mais recherche AJAX (endpoint /services/ interdit par robots.txt)
+
+  # --- Bayer (Paradox/Olivia + Workday backend) ---
+
+  - name: Bayer
+    category: pharma
+    ats: workday
+    token: https://bayer.wd103.myworkdayjobs.com/Bayer_External_Career_Site
+    active: false
+    # Frontend Paradox/Olivia (jobs.bayer.com) + backend Workday.
+    # 444 offres détectées dans __PRELOAD_STATE__ le 2026-12-20.
+    # À implémenter : parsing __PRELOAD_STATE__ ou API Workday directe.
+
+  # --- Entreprises non atteintes (URL careers à trouver) ---
+
+  - name: BioNTech
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: CureVac
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Valneva
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Bavarian Nordic
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Zealand Pharma
+    category: pharma
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Lundbeck
+    category: pharma
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Ferring
+    category: pharma
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Galapagos
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Alnylam
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer (Drupal custom détecté)
+
+  - name: Ionis Pharmaceuticals
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: bluebird bio
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Beam Therapeutics
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Arcellx
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Legend Biotech
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Karuna Therapeutics
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Cytokinetics
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Apellis Pharmaceuticals
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Sandoz
+    category: pharma
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Teva
+    category: pharma
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Viatris
+    category: pharma
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Hikma
+    category: pharma
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Fresenius
+    category: medtech
+    ats: unknown
+    token: careers.fresenius.com
+    active: false
+    # ATS non identifié (page custom)
+
+  - name: Fresenius Kabi
+    category: medtech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Sartorius
+    category: medtech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Lonza
+    category: medtech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: bioMérieux
+    category: medtech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: LFB
+    category: pharma
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Zambon
+    category: pharma
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Angelini Pharma
+    category: pharma
+    ats: smartrecruiters
+    token: AngeliniPharma
+    active: false
+    # SmartRecruiters détecté mais token à confirmer (0 offres avec tokens testés)
+
+  # --- AI Drug Discovery (URLs à déterminer pour la plupart) ---
+
+  - name: Recursion
+    category: tech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Schrödinger
+    category: tech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Exscientia
+    category: tech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: BenevolentAI
+    category: tech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Insitro
+    category: tech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Generate Biomedicines
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Absci
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Xaira Therapeutics
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Nabla Bio
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Basecamp Research
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Profluent
+    category: biotech
+    ats: unknown
+    token: ""
+    active: false
+    # URL careers à déterminer
+
+  - name: Cradle
+    category: biotech
+    ats: ashby
+    token: cradle
+    active: false
+    # Ashby détecté sur jobs.cradle.bio — token à vérifier
+
+  - name: DeepMind
+    category: tech
+    ats: unknown
+    token: ""
+    active: false
+    # EXCLU du projet : Google Careers, robots.txt interdit le scraping (voir PROJECT_LOG §8)
