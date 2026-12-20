@@ -23,17 +23,26 @@ keywords:
     - programme manager
     # Développement clinique
     - clinical development
+    - clinical trial
     # Stratégie réglementaire
     - regulatory
     # Pharmacométrie / pharmacologie quantitative
     - pharmacometric
     - pharmacometrics
+    - pharmacometrician
     - quantitative pharmacology
+    - pharmacokinetics
+    - adme
     # Data science / IA appliquée au développement du médicament
     - data science
     - data scientist
     - machine learning
     - artificial intelligence
+    - biostatistics
+    - biostatistician
+    # Medical affairs / pilotage médical
+    - medical lead
+    - medical director
     # NB : le motif « ai » seul a été retiré le 2026-12-19 après essai à blanc :
     # il sélectionnait surtout des rôles commerciaux (« Applied AI Architect »).
     # Pour rattraper des titres IA précis, décommenter des motifs ciblés :
@@ -42,8 +51,6 @@ keywords:
     # Suggestions (décommenter si souhaité) :
     # - head of
     # - director
-    # - pharmacokinetics
-    # - biostatistics
     # - research scientist
 
   # Aucun de ces motifs ne doit apparaître (titre ou department).
@@ -51,6 +58,15 @@ keywords:
     - cro
     - contract research
     - clinical research organization
+    # Faux positifs identifiés le 2026-12-20 (essai à blanc sur 2523 offres) :
+    - adoption program
+    - data center
+    - hpc
+    - infosec
+    - it technical
+    - it project
+    - it system
+    - cloud
 
 location:
   # Règle appliquée dans filters.py, DANS CET ORDRE :
@@ -75,10 +91,25 @@ location:
     - switzerland
     - suisse
     - zurich
+    - zürich
     - basel
+    - geneva
+    - genève
+    - lausanne
+    - lachen
+    - mitlödi
     - germany
     - allemagne
     - munich
+    - münich
+    - münchen
+    - berlin
+    - hamburg
+    - frankfurt
+    - biberach
+    - ingelheim
+    - marburg
+    - wiesbaden
     - united kingdom
     - uk
     - london
@@ -88,11 +119,19 @@ location:
     - amsterdam
     - belgium
     - brussels
+    - brussels
+    - gent
+    - gand
     - spain
     - madrid
     - barcelona
     - italy
     - milan
+    - milan
+    - rome
+    - roma
+    - parma
+    - origgio
     - denmark
     - copenhagen
     - hellerup
@@ -104,10 +143,27 @@ location:
     - helsinki
     - austria
     - vienna
+    - wien
     - poland
     - warsaw
+    - wrocław
     - portugal
     - lisbon
+    - romania
+    - roumanie
+    - bucharest
+    # Villes françaises réelles konstataées en base (2026-12-20) :
+    - blois
+    - bolbec
+    - gidy
+    - gif-sur-yvette
+    - gif
+    - saclay
+    - suresnes
+    - lingolsheim
+    - courbevoie
+    - vernouillet
+    - boulogne
 
   us_patterns:
     - united states
