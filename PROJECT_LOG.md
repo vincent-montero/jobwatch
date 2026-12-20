@@ -1,7 +1,7 @@
 # jobwatch — Journal de projet & passation de session
 
 > Document de reprise : lire ce fichier en premier dans une nouvelle session.
-> Dernière mise à jour : 2026-12-20 (recensement Big/Mid-Pharma complet : 106 entreprises, ~15800 offres).
+> Dernière mise à jour : 2026-12-20 soir (recensement final : 109 entreprises, ~15900 offres, JnJ/Abbott ajoutés).
 
 ## 1. Le projet en une page
 
@@ -90,10 +90,14 @@ Historique Git (du plus ancien au plus récent) : `2be96d3` P0, `1322610` 1.2,
 `dd248a4` 1.3, `1a1956e` 1.4, `fbc0dbc` 2.1, `99f924e` 2.2, `187d134` P3,
 `9eb1632` P4, `496f9e5`+`8e87cb3` 5.1, `09ac686` 5.2, `f0d3aee` P6,
 `932f0f0` docs.
-État au 2026-12-20 : **98 tests verts, ruff clean**, **~15 800 offres** en base locale
-(dont **~11 400 pharma**, **~3 100 biotech**, **~1 300 tech**), **106 entreprises**
-recensées dans companies.yaml (52 actives, 54 documentées pour future implémentation),
+État au 2026-12-20 soir : **98 tests verts, ruff clean**, **~15 900 offres** en base locale
+(dont **~11 500 pharma**, **~3 100 biotech**, **~1 300 tech**), **109 entreprises**
+recensées dans companies.yaml (55 actives, 54 documentées pour future implémentation),
 **89 offres** sélectionnées par les filtres.
+
+**Derniers ajouts (commit `eb5a5f5`)** : Johnson & Johnson (1583 offres, inclut Janssen),
+Abbott (2000+ offres, cap Workday), Ferring (91 offres), Mallinckrodt (documenté
+active:false, URL 404 à corriger). Fetchs JnJ/Abbott lancés en arrière-plan.
 
 ## 4. Structure du projet
 
@@ -186,7 +190,7 @@ tests/
     robots.txt autorise les chemins, pas d'auth/captcha contourné — mais on
     imite un navigateur pour passer le WAF anti-bot.
 
-## 6. Entreprises suivies (28) et statut de vérification
+## 6. Entreprises suivies (109) et statut de vérification
 
 | Entreprise | ATS | Token | Offres | Note |
 |---|---|---|---|---|
@@ -208,6 +212,27 @@ tests/
 | Takeda | workday | `https://takeda.wd3.myworkdayjobs.com/External` | 0 | 422 (problème tenant/site, pas WAF) |
 | Ipsen | workday | `https://ipsen.wd103.myworkdayjobs.com/Ipsen_Careers` | 233 | ✅ fetch 2026-12-20 via curl_cffi |
 | Pfizer | workday | `https://pfizer.wd1.myworkdayjobs.com/PfizerCareers` | 531 | ✅ fetch 2026-12-20 via curl_cffi |
+| Novartis | workday | `https://novartis.wd3.myworkdayjobs.com/Novartis_Careers` | 875 | ✅ fetch 2026-12-20 via curl_cffi |
+| Eli Lilly | workday | `https://lilly.wd115.myworkdayjobs.com/LLY` | 789 | ✅ fetch 2026-12-20 via curl_cffi |
+| Amgen | workday | `https://amgen.wd1.myworkdayjobs.com/Careers` | 1624 | ✅ fetch 2026-12-20 via curl_cffi |
+| Merck & Co (MSD) | workday | `https://msd.wd5.myworkdayjobs.com/SearchJobs` | 766 | ✅ fetch 2026-12-20 via curl_cffi |
+| GSK | workday | `https://gsk.wd5.myworkdayjobs.com/GSKCareers` | 768 | ✅ fetch 2026-12-20 via curl_cffi |
+| Regeneron | workday | `https://regeneron.wd1.myworkdayjobs.com/Careers` | 714 | ✅ fetch 2026-12-20 via curl_cffi |
+| Bristol Myers Squibb | workday | `https://bristolmyerssquibb.wd5.myworkdayjobs.com/BMS` | 685 | ✅ fetch 2026-12-20 via curl_cffi |
+| Roche | workday | `https://roche.wd3.myworkdayjobs.com/ROG-A2O-GENE` | 286 | ✅ fetch 2026-12-20 (site Gene Tx) ; Phenom sur careers.roche.com |
+| Pierre Fabre | workday | `https://pierrefabre.wd3.myworkdayjobs.com/External_Career_Site` | 267 | ✅ fetch 2026-12-20 via curl_cffi |
+| Vertex | workday | `https://vrtx.wd501.myworkdayjobs.com/Vertex_Careers` | 249 | ✅ fetch 2026-12-20 via curl_cffi |
+| Moderna | workday | `https://modernatx.wd1.myworkdayjobs.com/M_tx` | 235 | ✅ fetch 2026-12-20 via curl_cffi |
+| Gilead | workday | `https://gilead.wd1.myworkdayjobs.com/gileadcareers` | 380 | ⚠️ fetch interrompu 2026-12-20, à relancer |
+| Menarini | workday | `https://menarini.wd103.myworkdayjobs.com/Menarini_Global_Careers` | 120 | ⚠️ fetch interrompu 2026-12-20, à relancer |
+| Neurocrine | workday | `https://neurocrine.wd5.myworkdayjobs.com/Neurocrinecareers` | 127 | ✅ fetch 2026-12-20 via curl_cffi |
+| Johnson & Johnson | workday | `https://jj.wd5.myworkdayjobs.com/JJ` | 1583 | ✅ vérifié 2026-12-20, fetch en arrière-plan (inclut Janssen) |
+| Abbott | workday | `https://abbott.wd5.myworkdayjobs.com/abbottcareers` | 2000+ | ✅ vérifié 2026-12-20, fetch en arrière-plan (cap Workday) |
+| Ferring | workday | `https://ferring.wd3.myworkdayjobs.com/Ferring` | 91 | ✅ fetch 2026-12-20 via curl_cffi |
+| Novo Nordisk | successfactors | `careers.novonordisk.com` | 590 | ✅ fetch 2026-12-20 (layout tableau) |
+| Astellas | successfactors | `careers.astellas.com` | 54 | ✅ fetch 2026-12-20 (layout tableau) |
+| Dompé | successfactors | `careers.dompe.com` | 9 | ✅ fetch 2026-12-20 (layout tableau) |
+| AbbVie | smartrecruiters | `AbbVie` | 2103 | ✅ fetch 2026-12-20 (plus grosse entreprise en volume) |
 | Servier | successfactors | `jobs.servier.com` | 150 | ✅ layout tuiles, 30/page |
 | Chiesi | successfactors | `careers.chiesi.com` | 133 | ✅ layout tableau, 25/page |
 | Recordati | successfactors | `careers.recordati.com` | 60 | ✅ layout tuiles, 20/page |
@@ -224,10 +249,12 @@ Non ajoutés (décisions utilisateur ou techniques) : **DeepMind** (écarté, vo
 **NVIDIA** (ATS pas encore cherché), **InstaDeep** (WordPress, reporté),
 **Daiichi Sankyo / STADA / B. Braun** (SuccessFactors mais recherche AJAX,
 endpoint `/services/` interdit par robots.txt), **Bayer** (frontend Paradox/Olivia
-+ backend Workday, complexe), **Roche / Merck KGaA** (Phenom People, API nécessite
-CSRF + session — pas de navigateur headless), **Lupin / Cipla / Sun Pharma**
-(SuccessFactors compatibles mais pharma indienne, hors critères EU),
-**Alnylam** (Drupal custom).
++ backend Workday, documenté `active: false`), **Roche / Merck KGaA / UCB /
+Organon / Siemens / Thermo Fisher** (Phenom People, API nécessite CSRF + session —
+connecteur non implémenté, documentés `active: false`), **Takeda Avature**
+(alternative au Workday 422, documenté `active: false`), **~30 entreprises
+"unknown"** (URLs careers à déterminer, documentées `active: false` dans
+companies.yaml), **Mallinckrodt** (URL Workday 404, documenté `active: false`).
 
 **Méthode de découverte d'un tenant Workday** : page Careers → URL
 `https://{tenant}.wd{N}.myworkdayjobs.com/{locale}/{site}` → tenant = préfixe du
@@ -345,8 +372,14 @@ sous-domaine, site = segment après la locale (ignorée), endpoint =
   (ex. « Lingolsheim », « Verna », « Gif-sur-Yvette », « Suresnes », « Biberach »).
 
 ### Workday (résolu via curl_cffi le 2026-12-20)
-- Sanofi (1147), AstraZeneca (1385), Ipsen (233), Pfizer (531) : ✅ récupérées.
-- Takeda : erreur 422, investigate le token (tenant/site peut-être incorrect).
+- Sanofi (1147), AstraZeneca (1385), Ipsen (233), Pfizer (531), Novartis (875),
+  Eli Lilly (789), Amgen (1624), MSD (766), GSK (768), Regeneron (714), BMS (685),
+  Roche (286), Pierre Fabre (267), Vertex (249), Moderna (235), Neurocrine (127),
+  JnJ (1583), Abbott (2000+), Ferring (91) : ✅ récupérées ou en cours.
+- **Gilead (380) et Menarini (120)** : fetchs interrompus le 2026-12-20 soir, à relancer.
+- **Takeda** : erreur 422, investiguer le token (tenant/site peut-être incorrect).
+  Alternative : Avature sur jobs.takeda.com (connecteur non implémenté).
+- **Mallinckrodt** : URL Workday 404, à corriger.
 
 ### Phase 8 — automatisation
 1. Créer le dépôt GitHub **PRIVÉ** sur le compte personnel de l'utilisateur
